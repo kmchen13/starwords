@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 import 'bonus.dart';
 import 'package:scrabble_P2P/models/dragged_letter.dart';
 import 'package:scrabble_P2P/models/placed_letter.dart';

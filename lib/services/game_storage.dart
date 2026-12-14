@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:scrabble_P2P/constants.dart';

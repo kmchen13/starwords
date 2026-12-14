@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 

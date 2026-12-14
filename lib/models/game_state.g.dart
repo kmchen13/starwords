@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'game_state.dart';

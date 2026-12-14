@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 import 'package:scrabble_P2P/services/settings_service.dart';
 import 'package:scrabble_P2P/models/game_state\.dart';
 import 'local_net.dart';

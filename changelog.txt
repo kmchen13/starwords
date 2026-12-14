@@ -296,3 +296,8 @@ Refonte mode web en polling
 3.8.17
     Ajout licence GNU Affero General Public License v3.0 au README.md
     Correction snackbar "partenaire a joué"
+3.8.18
+    modification _refreshFreePlayers pour ne pas afficher les joueurs libres avec lesquels on a déjà partie en cours
+3.8.19
+    Ajout license BSL à tous les entêtes de fichiers
+    

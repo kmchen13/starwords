@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 // services/game_callback_manager.dart
 
 import 'package:scrabble_P2P/models/game_state.dart';

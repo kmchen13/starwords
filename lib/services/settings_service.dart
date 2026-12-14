@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 // services/settings_service.dart
 
 import 'package:scrabble_P2P/constants.dart';

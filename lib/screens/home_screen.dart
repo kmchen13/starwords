@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -141,10 +143,12 @@ class _HomeScreenState extends State<HomeScreen>
     setState(() => _loadingFreePlayers = true);
     try {
       final players = await _net.getFreePlayers();
+
+      // Ensemble des noms à exclure : localUserName + joueurs des parties sauvegardées
+      final excluded = <String>{settings.localUserName, ..._savedGames};
+
       final filtered =
-          players
-              .where((p) => p['user_name'] != settings.localUserName)
-              .toList();
+          players.where((p) => !excluded.contains(p['user_name'])).toList();
 
       if (mounted) {
         setState(() => _freePlayers = filtered);

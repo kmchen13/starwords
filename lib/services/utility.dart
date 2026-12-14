@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Thierry Chen
+// SPDX-License-Identifier: BUSL-1.1
 String getTimestamp() {
   final now = DateTime.now();
   final h = now.hour.toString().padLeft(2, '0');
