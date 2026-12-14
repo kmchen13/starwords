@@ -398,6 +398,18 @@ class _ParamScreenState extends State<ParamScreen> {
               },
               child: const Text("Recharger les paramètres d'usine"),
             ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: () {
+                showLicensePage(
+                  context: context,
+                  applicationName: 'StarWords',
+                  applicationVersion: "$version",
+                  applicationLegalese: '© 2026 Thierry Chen',
+                );
+              },
+              child: const Text("À propos de StarWords"),
+            ),
           ],
         ),
       ),

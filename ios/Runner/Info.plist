@@ -12,6 +12,8 @@
         <dict>
             <key>SKAdNetworkIdentifier</key>
             <string>cstr6suwn9.skadnetwork</string>
+            <key>NSLocalNetworkUsageDescription</key>
+<string>StarWords utilise le réseau local pour découvrir et connecter des appareils à proximité afin de jouer avec d'autres joueurs à proximité.</string>
         </dict>
     </array>
     

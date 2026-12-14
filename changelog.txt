@@ -300,4 +300,7 @@ Refonte mode web en polling
     modification _refreshFreePlayers pour ne pas afficher les joueurs libres avec lesquels on a déjà partie en cours
 3.8.19
     Ajout license BSL à tous les entêtes de fichiers
+    Ajout licenses Flutter
+    Correction affichage joueur en entête
+    Ajout de NSLocalNetworkUsageDescription
     

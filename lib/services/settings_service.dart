@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 import 'package:scrabble_P2P/models/user_settings.dart';
+import 'package:scrabble_P2P/services/utility.dart';
 
 UserSettings settings = UserSettings.defaultSettings();
 
@@ -47,9 +48,5 @@ Future<void> saveSettings() async {
 }
 
 String getDefaultTitle() {
-  final base = settings.localUserName;
-  final limit = settings.nameDisplayLimit;
-  final truncatedName =
-      limit > 0 && base.length > limit ? base.substring(0, limit) : base;
-  return "$appName -v$version  $truncatedName";
+  return "$appName -v$version  ${displayName(settings.localUserName)}";
 }
