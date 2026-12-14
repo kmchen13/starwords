@@ -1,0 +1,59 @@
+name: Update client version on relay                                       
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  update-relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract version from tag
+        id: version
+        run: |
+          # Tag "v3.9.0" → version "3.9.0"
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "📦 Version extraite : $VERSION"
+
+      - name: Validate version format
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "❌ Format de version invalide : $VERSION"
+            echo "   Attendu : X.Y.Z (ex: 3.9.0)"
+            exit 1
+          fi
+          echo "✅ Format valide : $VERSION"
+
+      - name: Update relay lastClientVersion
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          #RELAY_URL: https://relay-server-eu.onrender.com
+          RELAY_URL: http://localhost:8080/
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+
+          echo "📡 POST $RELAY_URL/admin/updateClientVersion"
+          echo "   version=$VERSION"
+
+          RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST \
+            "$RELAY_URL/admin/updateClientVersion" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $ADMIN_TOKEN" \
+            -d "{\"version\": \"$VERSION\"}")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+
+          echo "HTTP $HTTP_CODE"
+          echo "Body: $BODY"
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "❌ Échec de la mise à jour du relay"
+            exit 1
+          fi
+
+          echo "✅ Relay mis à jour vers $VERSION"
+
