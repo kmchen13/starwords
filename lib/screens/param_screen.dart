@@ -65,7 +65,6 @@ class _ParamScreenState extends State<ParamScreen> {
 
   Future<void> _initializeControllers() async {
     // Charge les settings globaux
-    await loadSettings();
 
     // Vérifie si le pseudo peut être modifié (aucune partie en cours)
     final canChangeName = await gameStorage.isEmpty;
@@ -227,7 +226,6 @@ class _ParamScreenState extends State<ParamScreen> {
   Future<void> clearSettings() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(settingsKey);
-    await loadSettings();
     await _initializeControllers();
   }
 

@@ -29,6 +29,8 @@ dependencies:
   app_badge_plus: ^1.2.3
   google_mobile_ads: ^2.3.0
   device_info_plus: ^10.1.0
+  package_info_plus: ^8.0.0
+ 
 
 flutter_icons:
   android: true
