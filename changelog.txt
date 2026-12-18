@@ -303,4 +303,11 @@ Refonte mode web en polling
     Ajout licenses Flutter
     Correction affichage joueur en entête
     Ajout de NSLocalNetworkUsageDescription
+3.9.0
+    Ajout controle versioning et forçage mise à jour en cas de mise à jour mineure
+    Ajout de la mise à jour de pubspec.yaml par bin/update_version.bash
+3.9.1
+    Correction régression des gameState, synchronisation des réception/sauvegarde de gameStates
+    
+    
     

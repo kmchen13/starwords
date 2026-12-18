@@ -1,4 +1,4 @@
-package com.scrabble_P2P
+package com.starwords
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

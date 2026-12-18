@@ -85,7 +85,13 @@ class GameUpdateHandler {
   // 🔥 Méthode publique pour traiter un GameOver reçu
   Future<void> onGameOverReceived(GameState finalState) async {
     if (!isMounted()) return;
-
+    if (debug)
+      print(
+        "[GAMESTATE-ORDER] HANDLER "
+        "incoming=${finalState.gameId} "
+        "current=${getCurrentGame().gameId} "
+        "incomingLetters=${finalState.lettersPlacedThisTurn.length}",
+      );
     // applique le dernier état reçu
     await applyIncomingState(finalState, updateUI: true);
 

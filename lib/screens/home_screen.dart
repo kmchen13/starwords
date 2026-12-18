@@ -222,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen>
     // ✅ 🔥 Enregistrer tous les callbacks via le GameCallbackManager
     GameCallbackManager().setCallbacks(
       owner: 'home',
-      onGameState: (GameState gameState) {
+      onGameState: (GameState gameState) async {
         if (debug) {
           print(
             '$logHeader(HomeScreen.onGameStateReceived) GameState reçu de ${gameState.partnerFrom(settings.localUserName)}',

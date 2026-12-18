@@ -11,7 +11,7 @@ class ChangeLettersDialog extends StatefulWidget {
   final String confirmText;
   final bool allowEmptySelection;
   final bool cancelRemovesLast;
-  final ValueChanged<List<String>> onConfirm;
+  final Future<void> Function(List<String>) onConfirm;
 
   const ChangeLettersDialog({
     Key? key,
@@ -70,11 +70,12 @@ class _ChangeLettersDialogState extends State<ChangeLettersDialog> {
     }
   }
 
-  void _handleConfirm() {
+  Future<void> _handleConfirm() async {
     // Si aucune lettre sélectionnée, on confirme sans changer
     if (_lettersToRemove.isEmpty) {
+      await widget.onConfirm(_playerLetters);
+      if (!mounted) return;
       Navigator.of(context).pop();
-      widget.onConfirm(_playerLetters);
       return;
     }
 
@@ -108,8 +109,9 @@ class _ChangeLettersDialogState extends State<ChangeLettersDialog> {
     }
 
     // Fermer et retourner les nouvelles lettres
+    await widget.onConfirm(_playerLetters);
+    if (!mounted) return;
     Navigator.of(context).pop();
-    widget.onConfirm(_playerLetters);
   }
 
   @override

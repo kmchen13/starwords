@@ -7,7 +7,7 @@ import 'package:scrabble_P2P/screens/change_letters_dialog.dart'; // importer le
 class TurnPassDialog extends StatelessWidget {
   final List<String> playerLetters;
   final BagModel bag;
-  final Function(List<String>) onPass;
+  final Future<void> Function(List<String>) onPass;
 
   const TurnPassDialog({
     Key? key,

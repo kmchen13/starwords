@@ -48,7 +48,7 @@ class LocalNet implements ScrabbleNet {
   onMatched;
 
   @override
-  void Function(GameState)? onGameStateReceived;
+  Future<void> Function(GameState)? onGameStateReceived;
 
   @override
   Future<void> connect({

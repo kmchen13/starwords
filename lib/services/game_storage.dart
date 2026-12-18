@@ -79,7 +79,14 @@ class GameStorage {
 
       final unreadKey = "$key$_unreadSuffix";
       final storageKey = markAsUnread ? unreadKey : key;
-
+      if (debug)
+        print(
+          "[GAMESTATE-ORDER] REÇU "
+          "${logHeader('GameStorage')} "
+          "gameId=${gameState.gameId} "
+          "hash=${gameState.hashCode} "
+          "letters=${gameState.lettersPlacedThisTurn.length}",
+        );
       await delete(partner); // Supprime l'ancienne version (normale ou non lue)
       await _box!.put(storageKey, gameState.toMap());
       await _box!.flush();

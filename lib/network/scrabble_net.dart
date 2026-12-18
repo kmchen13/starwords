@@ -61,7 +61,8 @@ abstract class ScrabbleNet {
   void sendGameState(GameState state);
 
   // Réception d'un GameState
-  void Function(GameState)? onGameStateReceived;
+  Future<void> Function(GameState state)? get onGameStateReceived;
+  set onGameStateReceived(Future<void> Function(GameState state)? callback);
 
   // Envoi d'un GameOver au partenaire
   void sendGameOver(GameState state);

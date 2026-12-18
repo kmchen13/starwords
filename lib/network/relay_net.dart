@@ -24,21 +24,25 @@ class _GameStateDispatcher {
 
   Future<void> handleIncoming(
     GameState state,
-    void Function(GameState)? callback,
+    Future<void> Function(GameState)? callback,
   ) async {
-    if (debug)
+    if (debug) {
       print(
-        "${logHeader('relayNet.handleIncoming')} Appel du callback pour gameId=${state.gameId} (hash=${state.hashCode}) avec callback=${callback?.hashCode})",
+        "${logHeader('relayNet.handleIncoming')} "
+        "Appel du callback pour gameId=${state.gameId} "
+        "(hash=${state.hashCode}) "
+        "avec callback=${callback?.hashCode}",
       );
+    }
 
     if (callback != null) {
-      callback(state);
+      await callback(state);
     } else {
       pending = state;
     }
   }
 
-  void flush(void Function(GameState)? callback) {
+  Future<void> flush(void Function(GameState)? callback) async {
     if (pending != null && callback != null) {
       final state = pending!;
       pending = null;
@@ -463,15 +467,15 @@ class RelayNet implements ScrabbleNet {
     }
   }
 
-  @override
-  void Function(GameState state)? get onGameStateReceived {
+  Future<void> Function(GameState state)? get onGameStateReceived {
     return GameCallbackManager().onGameStateReceived;
   }
 
   @override
-  set onGameStateReceived(void Function(GameState state)? callback) {
+  set onGameStateReceived(Future<void> Function(GameState state)? callback) {
     print(
-      "${logHeader("relayNet")} onGameStateReceived setter (hash=${callback?.hashCode})",
+      "${logHeader("relayNet")} onGameStateReceived setter "
+      "(hash=${callback?.hashCode})",
     );
     _dispatcher.flush(callback);
   }
@@ -584,7 +588,8 @@ class RelayNet implements ScrabbleNet {
 
                 if (debug) {
                   print(
-                    "${logHeader("relayNet")} GAMESTATE reçu de $partner (gameId=$stateId) (hash=${gameState.hashCode})",
+                    "${logHeader("relayNet")} GAMESTATE reçu de $partner (gameId=$stateId) (hash=${gameState.hashCode})"
+                    "(letters=${gameState.lettersPlacedThisTurn.length})",
                   );
                 }
 

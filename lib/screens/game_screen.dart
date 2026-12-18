@@ -137,7 +137,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   @override
-  void initState() {
+  void initState() async {
     super.initState();
 
     _gameState = widget.gameState;
@@ -212,8 +212,8 @@ class _GameScreenState extends State<GameScreen> {
     // 🔥 Enregistrement des callbacks via le manager (plus de attach())
     GameCallbackManager().setCallbacks(
       owner: 'game',
-      onGameState: (GameState incoming) {
-        _updateHandler.onGameStateReceived(incoming);
+      onGameState: (GameState incoming) async {
+        await _updateHandler.onGameStateReceived(incoming);
       },
       onGameOver: (GameState finalState) async {
         await _updateHandler.onGameOverReceived(finalState);
@@ -501,7 +501,7 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (_cachedTurnResult == null || !_cachedTurnValid) {
       ScaffoldMessenger.of(
         context,
@@ -513,15 +513,14 @@ class _GameScreenState extends State<GameScreen> {
     final totalScore = result.totalScore;
     final totalStarsUsed = result.totalStarsUsed;
 
+    // Toutes les modifications synchrones du GameState.
     setState(() {
       // Appliquer le score au joueur actif
       if (_gameState.isLeft) {
         _gameState.leftScore += totalScore;
-        // ✅ Ajouter les étoiles gagnées (sans multiplier le score)
         _gameState.leftStars += totalStarsUsed;
       } else {
         _gameState.rightScore += totalScore;
-        // ✅ Ajouter les étoiles gagnées (sans multiplier le score)
         _gameState.rightStars += totalStarsUsed;
       }
 
@@ -530,7 +529,7 @@ class _GameScreenState extends State<GameScreen> {
         _gameState.board[placed.row][placed.col] = placed.letter;
       }
 
-      // Transmettre les _lettersPlacedThisTurn pour surbrillance
+      // Transmettre les lettres posées pour surbrillance
       _gameState.lettersPlacedThisTurn = List.from(_lettersPlacedThisTurn);
 
       // Tirer de nouvelles lettres
@@ -538,65 +537,72 @@ class _GameScreenState extends State<GameScreen> {
 
       // Passer au tour suivant
       _gameState.isLeft = !_gameState.isLeft;
+    });
 
-      // La partie prend fin lorsqu'un joueur n'a plus de lettres
-      // et que les 2 joueurs ont joué le même nombre de tours
-      // Un joueur n’a plus de lettres
-      final leftEmpty = _gameState.leftLetters.isEmpty;
-      final rightEmpty = _gameState.rightLetters.isEmpty;
+    // Réinitialiser le zoom à 100%
+    _boardController.value = Matrix4.identity();
 
-      if (leftEmpty || rightEmpty) {
-        final finalState = GameState.fromJson(_gameState.toJson());
-        final iAmLeft = settings.localUserName == finalState.leftName;
-        final iAmRight = settings.localUserName == finalState.rightName;
+    // Détection de fin de partie, après la mise à jour du GameState.
+    final bool leftEmpty = _gameState.leftLetters.isEmpty;
+    final bool rightEmpty = _gameState.rightLetters.isEmpty;
 
-        if (leftEmpty) {
-          if (iAmLeft) {
-            //G(gauche) a fini. Je suis G. J’ai joué mon dernier coup. Je dois attendre le dernier coup de D.
-            _net.sendGameOver(finalState);
-            _net.startPolling(settings.localUserName);
-            return;
-          }
+    if (leftEmpty || rightEmpty) {
+      final GameState finalState = GameState.fromJson(_gameState.toJson());
 
-          if (iAmRight) {
-            //G a fini. Je suis D. J’ai reçu le GAMEOVER de G. Je dois jouer mon dernier coup.
-            setState(() {
-              _appBarTitle = "Dernier coup";
-            });
-            _net.sendGameOver(finalState);
-            _onGameOver(finalState);
-            return;
-          }
+      final bool iAmLeft = settings.localUserName == finalState.leftName;
+      final bool iAmRight = settings.localUserName == finalState.rightName;
+
+      if (leftEmpty) {
+        if (iAmLeft) {
+          // G a fini. Je suis G. J'attends le dernier coup de D.
+          _net.sendGameOver(finalState);
+          _net.startPolling(settings.localUserName);
+          return;
         }
 
-        if (rightEmpty) {
-          //D a fini. Je suis D. J'envois gameOver à G et j'affiche le popup de fin de partie.
-          if (iAmRight) {
-            _net.sendGameOver(finalState);
-            _onGameOver(finalState);
-            return;
-          }
-
-          if (iAmLeft) {
-            //D a fini. Je suis G. j'affiche le popup de fin de partie.
-            _onGameOver(finalState);
-            return;
-          }
+        if (iAmRight) {
+          // G a fini. Je suis D. Je dois jouer mon dernier coup.
+          setState(() {
+            _appBarTitle = "Dernier coup";
+          });
+          _net.sendGameOver(finalState);
+          _onGameOver(finalState);
+          return;
         }
-      } else {
-        // ⚡️ Envoyer le nouvel état de jeu
-        widget.onGameStateUpdated?.call(_gameState);
-
-        // ✅ Réinitialiser _lettersPlacedThisTurn pour neutraliser _returnLetterToRack
-        clearLettersPlacedThisTurn();
-
-        if (debug) print("${logHeader('handleSubmit')} Sauvegarde après envoi");
-        gameStorage.save(_gameState);
-
-        setState(() => _appBarTitle = getDefaultTitle());
       }
-      // 🔹 Réinitialiser le zoom à 100% (identité)
-      _boardController.value = Matrix4.identity();
+
+      if (rightEmpty) {
+        if (iAmRight) {
+          // D a fini. J'envoie GAMEOVER à G et affiche le popup.
+          _net.sendGameOver(finalState);
+          _onGameOver(finalState);
+          return;
+        }
+
+        if (iAmLeft) {
+          // D a fini. Je suis G. J'affiche le popup.
+          _onGameOver(finalState);
+          return;
+        }
+      }
+    }
+
+    // Cas normal : envoyer et sauvegarder le nouvel état.
+    widget.onGameStateUpdated?.call(_gameState);
+
+    // Réinitialiser les lettres posées pour ce tour.
+    clearLettersPlacedThisTurn();
+
+    if (debug) {
+      print("${logHeader('handleSubmit')} Sauvegarde après envoi");
+    }
+
+    await gameStorage.save(_gameState);
+
+    if (!mounted) return;
+
+    setState(() {
+      _appBarTitle = getDefaultTitle();
     });
   }
 
@@ -616,7 +622,7 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  void _handleStarUsed() {
+  void _handleStarUsed() async {
     final playerName = settings.localUserName;
     final isLeft = _gameState.leftName == playerName;
 
@@ -646,7 +652,7 @@ class _GameScreenState extends State<GameScreen> {
             allowEmptySelection:
                 false, // le bouton est désactivé si aucune sélection
             cancelRemovesLast: false, // annuler ferme simplement le dialogue
-            onConfirm: (newLetters) {
+            onConfirm: (newLetters) async {
               // L'utilisateur a validé le changement
               // Créer une copie du GameState avec les modifications
               GameState newState;
@@ -671,7 +677,7 @@ class _GameScreenState extends State<GameScreen> {
               _appBarTitle = getDefaultTitle();
 
               // Sauvegarder
-              gameStorage.save(_gameState);
+              await gameStorage.save(_gameState);
 
               // Envoyer la mise à jour
               widget.net.sendGameState(_gameState);
@@ -684,7 +690,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// 🔹 Gestion du passage de tour
-  void _handlePass() {
+  Future<void> _handlePass() async {
     // Vérifier que c'est bien le tour du joueur
     final isCurrentTurn =
         _gameState.isLeft
@@ -709,7 +715,7 @@ class _GameScreenState extends State<GameScreen> {
         return TurnPassDialog(
           playerLetters: _playerLetters,
           bag: _gameState.bag,
-          onPass: (newLetters) {
+          onPass: (newLetters) async {
             // Mettre à jour _playerLetters avec les nouvelles lettres
             _playerLetters = List.from(newLetters);
 
@@ -747,7 +753,7 @@ class _GameScreenState extends State<GameScreen> {
                 _gameState.toJson(),
               );
 
-              gameStorage.save(finalState);
+              await gameStorage.save(finalState);
 
               _net.sendGameOver(finalState);
               _onGameOver(finalState);
@@ -755,7 +761,7 @@ class _GameScreenState extends State<GameScreen> {
             }
 
             // Cas normal : sauvegarder
-            gameStorage.save(_gameState);
+            await gameStorage.save(_gameState);
 
             // Envoyer la mise à jour sur le réseau
             widget.net.sendGameState(_gameState);
