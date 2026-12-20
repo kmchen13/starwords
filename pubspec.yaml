@@ -2,7 +2,7 @@ name: scrabble_P2P
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 3.9.0+4
+version: 3.9.2+6
 
 environment:
   sdk: ^3.7.2

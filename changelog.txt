@@ -308,6 +308,10 @@ Refonte mode web en polling
     Ajout de la mise à jour de pubspec.yaml par bin/update_version.bash
 3.9.1
     Correction régression des gameState, synchronisation des réception/sauvegarde de gameStates
+3.9.2
+    Correction appel paramScreen(net: net)   
+3.9.3
+    Corrections synchronisation
     
     
     

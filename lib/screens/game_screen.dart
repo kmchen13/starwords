@@ -137,7 +137,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   @override
-  void initState() async {
+  void initState() {
     super.initState();
 
     _gameState = widget.gameState;

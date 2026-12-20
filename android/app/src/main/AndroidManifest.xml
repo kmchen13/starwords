@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     
     <application
-        android:label="scrabble_P2P"
+        android:label="starwords"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         
@@ -14,7 +14,7 @@
             android:value="ca-app-pub-3940256099942544~3347511713"/>
         
         <activity
-            android:name="com.scrabble_P2P.MainActivity"
+            android:name="com.starwords.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

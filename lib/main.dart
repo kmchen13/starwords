@@ -57,7 +57,7 @@ class ScrabbleApp extends StatelessWidget {
             // Rediriger vers ParamScreen si le user est vide
             if (settings.localUserName.isEmpty ||
                 settings.relayAddress.substring(0, 8) == 'https//:') {
-              return ParamScreen();
+              return ParamScreen(net: net);
             }
 
             // Sinon, vérifier la version avant d'aller à HomeScreen
