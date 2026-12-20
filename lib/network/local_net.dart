@@ -6,10 +6,10 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 
-import 'package:scrabble_P2P/models/game_state\.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/utility.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
+import 'package:starwords/models/game_state\.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/utility.dart';
+import 'package:starwords/services/game_storage.dart';
 import 'scrabble_net.dart';
 import '../constants.dart';
 

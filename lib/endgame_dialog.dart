@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:flutter/material.dart';
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/services/utility.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/services/utility.dart';
 
 Future<void> showEndGameDialog({
   required BuildContext context,

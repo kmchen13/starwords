@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:scrabble_P2P/constants.dart';
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/utility.dart';
+import 'package:starwords/constants.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/utility.dart';
 
 String gameKey(String a, String b) {
   final sorted = [a, b]..sort();

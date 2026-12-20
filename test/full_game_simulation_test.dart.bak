@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/models/bag.dart';
-import 'package:scrabble_P2P/models/board.dart';
-import 'package:scrabble_P2P/services/game_initializer.dart';
-import 'package:scrabble_P2P/score.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/models/bag.dart';
+import 'package:starwords/models/board.dart';
+import 'package:starwords/services/game_initializer.dart';
+import 'package:starwords/score.dart';
 
 void main() {
   

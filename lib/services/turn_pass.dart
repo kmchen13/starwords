@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:flutter/material.dart';
-import 'package:scrabble_P2P/models/bag.dart';
-import 'package:scrabble_P2P/screens/change_letters_dialog.dart'; // importer le nouveau fichier
+import 'package:starwords/models/bag.dart';
+import 'package:starwords/screens/change_letters_dialog.dart'; // importer le nouveau fichier
 
 class TurnPassDialog extends StatelessWidget {
   final List<String> playerLetters;

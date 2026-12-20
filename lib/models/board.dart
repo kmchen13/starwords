@@ -3,11 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
-import 'package:scrabble_P2P/services/dictionary.dart';
+import 'package:starwords/services/dictionary.dart';
 
-import 'package:scrabble_P2P/models/placed_letter.dart';
-import 'package:scrabble_P2P/models/dragged_letter.dart';
-import 'package:scrabble_P2P/score.dart';
+import 'package:starwords/models/placed_letter.dart';
+import 'package:starwords/models/dragged_letter.dart';
+import 'package:starwords/score.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../bonus.dart';
 

@@ -7,9 +7,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrabble_P2P/network/scrabble_net.dart';
+import 'package:starwords/network/scrabble_net.dart';
 
-import 'package:scrabble_P2P/main.dart';
+import 'package:starwords/main.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {

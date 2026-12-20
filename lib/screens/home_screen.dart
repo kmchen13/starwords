@@ -3,15 +3,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/app_log.dart';
-import 'package:scrabble_P2P/services/game_initializer.dart';
-import 'package:scrabble_P2P/services/game_callback_manager.dart'; // 🔥 NOUVEAU
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/services/utility.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/app_log.dart';
+import 'package:starwords/services/game_initializer.dart';
+import 'package:starwords/services/game_callback_manager.dart'; // 🔥 NOUVEAU
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/services/utility.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:scrabble_P2P/network/scrabble_net.dart';
+import 'package:starwords/network/scrabble_net.dart';
 import '../constants.dart';
 import 'game_screen.dart';
 import 'param_screen.dart';

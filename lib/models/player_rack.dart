@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:scrabble_P2P/models/dragged_letter.dart';
-import 'package:scrabble_P2P/score.dart';
+import 'package:starwords/models/dragged_letter.dart';
+import 'package:starwords/score.dart';
 
 class PlayerRack extends StatelessWidget {
   final List<String> letters;

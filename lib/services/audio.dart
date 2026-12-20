@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:audioplayers/audioplayers.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
+import 'package:starwords/services/settings_service.dart';
 
 class AudioService {
   final AudioPlayer _player = AudioPlayer();

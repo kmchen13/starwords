@@ -6,28 +6,28 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-import 'package:scrabble_P2P/models/board.dart';
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/models/player_rack.dart';
-import 'package:scrabble_P2P/models/star_painter.dart';
-import 'package:scrabble_P2P/network/scrabble_net.dart';
-import 'package:scrabble_P2P/services/admob_manager.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/services/utility.dart';
-import 'package:scrabble_P2P/services/game_callback_manager.dart'; // 🔥 NOUVEAU
-import 'package:scrabble_P2P/services/game_end.dart';
-import 'package:scrabble_P2P/services/turn_pass.dart';
-import 'package:scrabble_P2P/services/game_update.dart';
-import 'package:scrabble_P2P/services/dictionary.dart';
-import 'package:scrabble_P2P/services/dictionary_loader.dart';
-import 'package:scrabble_P2P/models/placed_letter.dart';
-import 'package:scrabble_P2P/screens/show_bag.dart';
-import 'package:scrabble_P2P/screens/home_screen.dart';
-import 'package:scrabble_P2P/screens/admob_widgets.dart';
-import 'package:scrabble_P2P/screens/change_letters_dialog.dart';
-import 'package:scrabble_P2P/score.dart';
-import 'package:scrabble_P2P/constants.dart';
+import 'package:starwords/models/board.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/models/player_rack.dart';
+import 'package:starwords/models/star_painter.dart';
+import 'package:starwords/network/scrabble_net.dart';
+import 'package:starwords/services/admob_manager.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/services/utility.dart';
+import 'package:starwords/services/game_callback_manager.dart'; // 🔥 NOUVEAU
+import 'package:starwords/services/game_end.dart';
+import 'package:starwords/services/turn_pass.dart';
+import 'package:starwords/services/game_update.dart';
+import 'package:starwords/services/dictionary.dart';
+import 'package:starwords/services/dictionary_loader.dart';
+import 'package:starwords/models/placed_letter.dart';
+import 'package:starwords/screens/show_bag.dart';
+import 'package:starwords/screens/home_screen.dart';
+import 'package:starwords/screens/admob_widgets.dart';
+import 'package:starwords/screens/change_letters_dialog.dart';
+import 'package:starwords/score.dart';
+import 'package:starwords/constants.dart';
 
 typedef MovePlayedCallback = void Function(GameMove move);
 

@@ -303,4 +303,7 @@ Refonte mode web en polling
     Ajout licenses Flutter
     Correction affichage joueur en entête
     Ajout de NSLocalNetworkUsageDescription
-    
+abandon branche 3.9.
+3.10.0
+    Correction appel paramScreen avec net
+        

@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
+import '../constants.dart';
 
 /// Résultat d'une vérification de version.
 class VersionCheckResult {
@@ -38,8 +38,7 @@ class VersionCheckService {
   /// En cas d'échec (relay injoignable, timeout, réponse invalide),
   /// ne bloque pas l'application.
   Future<VersionCheckResult> checkForMinorUpdate() async {
-    final packageInfo = await PackageInfo.fromPlatform();
-    final currentVersion = packageInfo.version;
+    final currentVersion = version;
 
     final latestVersion = await _fetchLastClientVersion();
 

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.scrabble_P2P"
+    namespace = "com.starwords"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.scrabble_P2P"
+        applicationId = "com.starwords"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -3,17 +3,17 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/app_log.dart';
-import 'package:scrabble_P2P/services/audio.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/screens/home_screen.dart';
-import 'package:scrabble_P2P/screens/param_screen.dart';
-import 'package:scrabble_P2P/services/app_lifecycle.dart';
-import 'package:scrabble_P2P/network/scrabble_net.dart';
-import 'package:scrabble_P2P/services/version_check_service.dart';
-import 'package:scrabble_P2P/screens/force_update_screen.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/app_log.dart';
+import 'package:starwords/services/audio.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/screens/home_screen.dart';
+import 'package:starwords/screens/param_screen.dart';
+import 'package:starwords/services/app_lifecycle.dart';
+import 'package:starwords/network/scrabble_net.dart';
+import 'package:starwords/services/version_check_service.dart';
+import 'package:starwords/screens/force_update_screen.dart';
 
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 final appLifecycle = AppLifecycle();
@@ -57,7 +57,7 @@ class ScrabbleApp extends StatelessWidget {
             // Rediriger vers ParamScreen si le user est vide
             if (settings.localUserName.isEmpty ||
                 settings.relayAddress.substring(0, 8) == 'https//:') {
-              return ParamScreen();
+              return ParamScreen(net: net);
             }
 
             // Sinon, vérifier la version avant d'aller à HomeScreen

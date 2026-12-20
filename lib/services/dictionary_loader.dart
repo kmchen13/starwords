@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BUSL-1.1
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:scrabble_P2P/constants.dart';
+import 'package:starwords/constants.dart';
 import 'settings_service.dart';
-import 'package:scrabble_P2P/services/assets_manager.dart';
+import 'package:starwords/services/assets_manager.dart';
 import 'dictionary.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

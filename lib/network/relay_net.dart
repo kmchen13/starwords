@@ -6,18 +6,18 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
 
-import 'package:scrabble_P2P/models/game_state.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/services/game_callback_manager.dart';
-import 'package:scrabble_P2P/services/assets_manager.dart';
-import 'package:scrabble_P2P/services/log.dart';
-import 'package:scrabble_P2P/services/notification.dart';
-import 'package:scrabble_P2P/services/app_lifecycle.dart';
-import 'package:scrabble_P2P/services/audio.dart';
+import 'package:starwords/models/game_state.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/services/game_callback_manager.dart';
+import 'package:starwords/services/assets_manager.dart';
+import 'package:starwords/services/log.dart';
+import 'package:starwords/services/notification.dart';
+import 'package:starwords/services/app_lifecycle.dart';
+import 'package:starwords/services/audio.dart';
 import 'scrabble_net.dart';
-import 'package:scrabble_P2P/constants.dart';
-import 'package:scrabble_P2P/services/utility.dart';
+import 'package:starwords/constants.dart';
+import 'package:starwords/services/utility.dart';
 
 class _GameStateDispatcher {
   GameState? pending;

@@ -1,8 +1,8 @@
-name: scrabble_P2P
-description: "A new Flutter project."
+name: starwords
+description: "A new word game with Star bonus."
 publish_to: 'none'
 
-version: 1.0.1+2
+version: 3.10.0+2
 
 environment:
   sdk: ^3.7.2
@@ -29,7 +29,6 @@ dependencies:
   app_badge_plus: ^1.2.3
   google_mobile_ads: ^2.3.0
   device_info_plus: ^10.1.0
-  package_info_plus: ^8.0.0
  
 
 flutter_icons:
@@ -44,6 +43,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   hive_generator: ^2.0.1
   build_runner: ^2.4.6
+  change_app_package_name_plus: ^1.6.0
 
 flutter:
   uses-material-design: true

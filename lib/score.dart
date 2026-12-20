@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
 import 'bonus.dart';
-import 'package:scrabble_P2P/models/dragged_letter.dart';
-import 'package:scrabble_P2P/models/placed_letter.dart';
-import 'package:scrabble_P2P/services/dictionary.dart';
+import 'package:starwords/models/dragged_letter.dart';
+import 'package:starwords/models/placed_letter.dart';
+import 'package:starwords/services/dictionary.dart';
 
 String _normalize(String word) =>
     word.toUpperCase(); // ou removeAccents + upper

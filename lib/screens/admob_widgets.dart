@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb; // ✅ IMPORT
 import 'dart:io';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:scrabble_P2P/services/admob_manager.dart';
+import 'package:starwords/services/admob_manager.dart';
 
 class SingleBannerWidget extends StatelessWidget {
   final AdMobManager manager;

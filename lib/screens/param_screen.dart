@@ -6,14 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:scrabble_P2P/constants.dart';
-import 'package:scrabble_P2P/models/user_settings.dart';
-import 'package:scrabble_P2P/services/settings_service.dart';
-import 'package:scrabble_P2P/services/utility.dart';
-import 'package:scrabble_P2P/screens/home_screen.dart';
-import 'package:scrabble_P2P/services/game_storage.dart';
-import 'package:scrabble_P2P/services/dictionary.dart';
-import 'package:scrabble_P2P/network/scrabble_net.dart';
+import 'package:starwords/constants.dart';
+import 'package:starwords/models/user_settings.dart';
+import 'package:starwords/services/settings_service.dart';
+import 'package:starwords/services/utility.dart';
+import 'package:starwords/screens/home_screen.dart';
+import 'package:starwords/services/game_storage.dart';
+import 'package:starwords/services/dictionary.dart';
+import 'package:starwords/network/scrabble_net.dart';
 
 class ParamScreen extends StatefulWidget {
   final ScrabbleNet? net;

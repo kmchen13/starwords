@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
 import 'package:flutter/material.dart';
-import 'package:scrabble_P2P/models/bag.dart';
+import 'package:starwords/models/bag.dart';
 
 class ChangeLettersDialog extends StatefulWidget {
   final List<String> playerLetters;

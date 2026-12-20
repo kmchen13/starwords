@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
-import 'package:scrabble_P2P/models/game_state\.dart';
-import 'package:scrabble_P2P/models/bag.dart';
+import 'package:starwords/models/game_state\.dart';
+import 'package:starwords/models/bag.dart';
 
 class GameInitializer {
   static GameState createGame({

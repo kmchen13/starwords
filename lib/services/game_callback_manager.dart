@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 // services/game_callback_manager.dart
 
-import 'package:scrabble_P2P/models/game_state.dart';
+import 'package:starwords/models/game_state.dart';
 
 typedef GameStateCallback = void Function(GameState state);
 typedef GameOverCallback = Future<void> Function(GameState state);

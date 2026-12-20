@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 // services/settings_service.dart
 
-import 'package:scrabble_P2P/constants.dart';
+import 'package:starwords/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
-import 'package:scrabble_P2P/models/user_settings.dart';
-import 'package:scrabble_P2P/services/utility.dart';
+import 'package:starwords/models/user_settings.dart';
+import 'package:starwords/services/utility.dart';
 
 UserSettings settings = UserSettings.defaultSettings();
 
