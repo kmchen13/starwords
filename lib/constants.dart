@@ -4,5 +4,5 @@ library constants;
 
 const bool debug = true;
 const String appName = "starWords";
-const String version = "3.10.0";
+const String version = "3.10.1";
 const defaultRelayServer = "https://relay-server-eu.onrender.com";
