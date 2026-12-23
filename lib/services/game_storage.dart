@@ -76,22 +76,74 @@ class GameStorage {
     try {
       final partner = gameState.partnerFrom(settings.localUserName);
       final key = buildKey(partner);
-
       final unreadKey = "$key$_unreadSuffix";
-      final storageKey = markAsUnread ? unreadKey : key;
 
-      await delete(partner); // Supprime l'ancienne version (normale ou non lue)
-      await _box!.put(storageKey, gameState.toMap());
+      if (markAsUnread) {
+        // On ne supprime QUE la version lue. Un non lu existant est préservé.
+        await deleteRead(partner);
+        // Si un non lu existe déjà, on refuse de l'écraser (cf. discussion
+        // précédente : le renvoi d'un message obsolète ne doit pas écraser
+        // un coup non lu plus récent).
+        final existingUnread = await _box!.get(unreadKey);
+        if (existingUnread != null) {
+          if (debug) {
+            print(
+              "${logHeader('GameStorage.save')} non lu existant pour $key, save ignoré",
+            );
+          }
+          return;
+        }
+        await _box!.put(unreadKey, gameState.toMap());
+      } else {
+        // Sauvegarde "lue" : on remplace la version lue, et on supprime
+        // l'éventuel non lu devenu obsolète (l'utilisateur vient de voir le jeu).
+        await delete(partner);
+        await _box!.put(key, gameState.toMap());
+      }
       await _box!.flush();
 
       if (debug) {
         print(
-          "${logHeader('GameStorage.save')} game.hash(${gameState.hashCode}) sauvegardé sous $storageKey${markAsUnread ? ' (non lu)' : ''}",
+          "${logHeader('GameStorage.save')} game.hash(${gameState.hashCode}) sauvegardé sous "
+          "${markAsUnread ? unreadKey : key}${markAsUnread ? ' (non lu)' : ''}",
         );
       }
     } catch (e) {
       print("${logHeader('GameStorage.save')} Erreur save: $e");
     }
+  }
+
+  /// Supprime l'entrée lue uniquement (ne touche pas à la version non lue).
+  Future<void> deleteRead(String partner) async {
+    if (_box == null) throw Exception("GameStorage not initialized");
+    final key = buildKey(partner);
+    try {
+      await _box!.delete(key);
+      await _box!.flush();
+      if (debug) print("${logHeader('GameStorage')} supprimé $key (lu)");
+    } catch (e) {
+      print("${logHeader('GameStorage')} Erreur deleteRead: $e");
+    }
+  }
+
+  /// Supprime l'entrée non lue uniquement (ne touche pas à la version lue).
+  Future<void> deleteUnread(String partner) async {
+    if (_box == null) throw Exception("GameStorage not initialized");
+    final unreadKey = "${buildKey(partner)}$_unreadSuffix";
+    try {
+      await _box!.delete(unreadKey);
+      await _box!.flush();
+      if (debug)
+        print("${logHeader('GameStorage')} supprimé $unreadKey (non lu)");
+    } catch (e) {
+      print("${logHeader('GameStorage')} Erreur deleteUnread: $e");
+    }
+  }
+
+  /// Supprime les deux (comportement historique, pour les autres appelants).
+  Future<void> delete(String partner) async {
+    await deleteRead(partner);
+    await deleteUnread(partner);
   }
 
   Future<GameState?> load(String partner) async {
@@ -304,24 +356,6 @@ class GameStorage {
           print("${logHeader('GameStorage')} $partner marqué comme lu");
         }
       }
-    }
-  }
-
-  /// Supprime une entrée (supprime aussi la version non lue si présente)
-  Future<void> delete(String partner) async {
-    if (_box == null) throw Exception("GameStorage not initialized");
-    final key = buildKey(partner);
-    final unreadKey = "$key$_unreadSuffix";
-    try {
-      await _box!.delete(key);
-      await _box!.delete(unreadKey);
-      await _box!.flush();
-      if (debug)
-        print(
-          "${logHeader('GameStorage')} supprimé $key (et sa version non lue)",
-        );
-    } catch (e) {
-      print("${logHeader('GameStorage')} Erreur delete: $e");
     }
   }
 

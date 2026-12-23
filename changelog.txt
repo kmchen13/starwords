@@ -306,4 +306,12 @@ Refonte mode web en polling
 abandon branche 3.9.
 3.10.0
     Correction appel paramScreen avec net
+3.10.1
+    Correction notificationService
+    Correction game_storage save et delete
+3.10.2
+    Modification message alerte réseau inaccessible
+    Modification README
+    Mise à jour des aoppellations starwords
+    
         

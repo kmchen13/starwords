@@ -1,7 +1,7 @@
 # StarWords
 StarWords is licensed under the GNU Affero General Public License v3.0. See the LICENSE file for details.
 
-Un jeu de type Scrabble en ligne gratuit compatible Android et IOS
+Un jeu de type Scrabble en ligne gratuit compatible Android et IOS(à venir)
 
 AVERTISSEMENTS:
 La vérification orthographique est basée sur le Wikitionnaire;
@@ -16,7 +16,10 @@ Pour le moment cette application n'a pas été installée sur Google Play et aut
 Lancez l'application.
 A la première execution vous devrez entrer un identifiant, valider pour pouvoir commencer une première partie.
 
-Mode d'emploi à venir
+## Avertissement
+
+Cette APP n'ayant pas encore été publiée sur les stores officiels GOOGLE et APPLE un avertissement de la forme "Attention application dangereuse !!!..." va surgir. 
+Vous pouvez l'ignorer, c'est une manoeuvre d'intimidation des géants pour empêcher le grand public de sortir de leurs rangs.
 
 ## Contact
 Suggestions, questions via github

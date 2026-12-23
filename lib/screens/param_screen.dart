@@ -66,8 +66,13 @@ class _ParamScreenState extends State<ParamScreen> {
   Future<void> _initializeControllers() async {
     // Charge les settings globaux
 
-    // Vérifie si le pseudo peut être modifié (aucune partie en cours)
-    final canChangeName = await gameStorage.isEmpty;
+    // Vérifie si le pseudo peut être modifié (aucune partie en cours, ou pseudo non défini)
+    final canChangeName =
+        await gameStorage.isEmpty || settings.localUserName.isEmpty;
+    // Si l'adresse du relay est vide, l'initialiser à la valeur par défaut
+    if (settings.relayAddress.isEmpty) {
+      settings.relayAddress = defaultRelayServer;
+    }
 
     setState(() {
       _canChangeName = canChangeName;
@@ -338,10 +343,10 @@ class _ParamScreenState extends State<ParamScreen> {
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 20),
-            _buildTextField("Adresse du relay :", _relayAddressController),
+            _buildTextField("Adresse du relai (*):", _relayAddressController),
             const SizedBox(height: 20),
             _buildTextField(
-              "Port du relay :",
+              "Port du relai (*):",
               _relayPortController,
               keyboardType: TextInputType.number,
             ),
@@ -385,6 +390,14 @@ class _ParamScreenState extends State<ParamScreen> {
                 ],
               ),
             const SizedBox(height: 30),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Text(
+                "(*) Attention : ces paramètres ne seront pris en compte qu'au "
+                "redémarrage complet de l'application.",
+                style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+              ),
+            ),
             ElevatedButton(
               onPressed: _saveSettings,
               child: const Text("Enregistrer"),

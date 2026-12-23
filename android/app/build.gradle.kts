@@ -39,9 +39,10 @@ dependencies {
 }
 
 applicationVariants.configureEach {
+    val apkVersionName = versionName ?: flutter.versionName
+
     outputs.configureEach {
-        val appName = "scrabble_P2P"
-        val versionName = "v1.7.0"
+        val appName = "starwords"
 
         // Ajoute l’ABI dans le nom de fichier pour éviter les conflits
         val abiFilter = (this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl)
@@ -51,7 +52,7 @@ applicationVariants.configureEach {
 
         val suffix = if (abiFilter != null) "-$abiFilter" else ""
         (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-            "$appName-$versionName$suffix.apk"
+            "$appName-$apkVersionName$suffix.apk"
     }
 }
 

@@ -376,10 +376,10 @@ class RelayNet implements ScrabbleNet {
           return List<Map<String, dynamic>>.from(data['players']);
         }
       }
-      throw NetworkException('Le réseau ne répond pas');
+      throw NetworkException('Le serveur $_relayServerUrl ne répond pas');
     } catch (e) {
       print('[ScrabbleNet] Erreur getFreePlayers: $e');
-      throw NetworkException('Le réseau ne répond pas');
+      throw NetworkException('Le serveur $_relayServerUrl ne répond pas');
     }
   }
 

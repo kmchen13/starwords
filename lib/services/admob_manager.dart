@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+const bool kAdsEnabled =
+    bool.fromEnvironment('ADS_ENABLED', defaultValue: false);
+    
 class AdMobManager {
   static final AdMobManager _instance = AdMobManager._internal();
   factory AdMobManager() => _instance;
@@ -14,6 +17,7 @@ class AdMobManager {
   Future<void>? _initFuture;
 
   Future<void> initialize() async {
+      if (!kAdsEnabled) return Future.value();
     if (_initFuture != null) return _initFuture!;
     _initFuture = MobileAds.instance
         .initialize()
@@ -64,6 +68,7 @@ class AdMobManager {
   }
 
   Future<void> loadBanner(BuildContext context) async {
+      if (!kAdsEnabled) return Future.value();
     // ✅ Vérification et log pour les plateformes non supportées
     if (!isSupportedPlatform) {
       print(
