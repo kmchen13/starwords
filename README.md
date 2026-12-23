@@ -14,7 +14,7 @@ Généralement le fichier .apk aura été installé dans le dossier "Télécharg
 Pour le moment cette application n'a pas été installée sur Google Play et autres Apple et il vous faudra accepter de l'analyser pour l'installer.
 
 Lancez l'application.
-A la première execution vous devrez entrer un identifiant, valider pour pouvoir commencer une première partie.
+A la première execution vous devrez entrer un identifiant, valider pour pouvoir rechercher un partenaire.
 
 ## Avertissement
 
