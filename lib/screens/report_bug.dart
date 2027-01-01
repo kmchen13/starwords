@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:starwords/services/app_log.dart';
 import 'package:starwords/services/utility.dart';
@@ -17,7 +15,6 @@ Future<void> reportBug(BuildContext context) async {
   );
   if (description == null || !context.mounted) return; // annulé
 
-  final messenger = ScaffoldMessenger.of(context);
   try {
     final appLog = AppLog();
     final hasLogs = appLog.hasLogs;
@@ -27,14 +24,16 @@ Future<void> reportBug(BuildContext context) async {
         file != null && await file.exists() && await file.length() > 0;
 
     final subject = 'Bug StarWords v$version';
-    final body =
-        canAttach ? description : '$description\n\n(Aucun log disponible)';
+    final inlineLogs = hasLogs ? appLog.buffer.join('\n') : null;
+    final bodyWithLogs =
+        inlineLogs != null
+            ? '$description\n\n--- Logs ---\n$inlineLogs'
+            : '$description\n\n(Aucun log disponible)';
 
-    // 1) Tentative principale : flutter_email_sender (destinataire + pièce jointe)
     final email = Email(
       recipients: [bugMail],
       subject: subject,
-      body: body,
+      body: canAttach ? description : bodyWithLogs,
       attachmentPaths: canAttach ? [file.path] : null,
     );
 
@@ -42,37 +41,34 @@ Future<void> reportBug(BuildContext context) async {
       await FlutterEmailSender.send(email);
       return; // succès
     } on PlatformException catch (e) {
-      debugPrint('FlutterEmailSender indisponible: ${e.code} ${e.message}');
-    }
+      debugPrint(
+        'reportBug: FlutterEmailSender FAIL code=${e.code} '
+        'message=${e.message} details=${e.details}',
+      );
 
-    // 2) Fallback : mailto: via url_launcher → destinataire pré-rempli.
-    //    Pas de pièce jointe possible en mailto → on met les logs inline.
-    final inlineLogs = hasLogs ? appLog.buffer.join('\n') : null;
-    final mailtoBody =
-        inlineLogs != null ? '$body\n\n--- Logs ---\n$inlineLogs' : body;
-
-    final mailtoUri = Uri(
-      scheme: 'mailto',
-      path: bugMail,
-      queryParameters: {'subject': subject, 'body': mailtoBody},
-    );
-
-    if (await canLaunchUrl(mailtoUri)) {
-      await launchUrl(mailtoUri);
-      return;
-    }
-
-    // 3) Dernier recours : partage système. Ici on NE met PAS bugMail dans
-    //    le corps (share_plus ne sait pas pré-remplir un destinataire).
-    //    On indique juste à l'utilisateur où envoyer.
-    final shareText =
-        'Bug StarWords v$version\n\n$body'
-        '${inlineLogs != null ? '\n\n--- Logs ---\n$inlineLogs' : ''}';
-
-    if (canAttach) {
-      await Share.shareXFiles([XFile(file.path)], text: shareText);
-    } else {
-      await Share.share(shareText);
+      // Aucune app mail capable de gérer mailto: → message clair.
+      // (FlutterEmailSender lève PlatformException quand l'intent
+      //  ACTION_SENDTO/mailto: ne résout vers aucune activité.)
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder:
+            (ctx) => AlertDialog(
+              title: const Text('Aucune application mail'),
+              content: const Text(
+                'Aucune application d\'envoi de mails n\'a été trouvée.\n\n'
+                'Vous ne pouvez pas envoyer de rapport de bug.\n\n'
+                'Installez et configurez une application mail '
+                '(Gmail, Thunderbird…) puis réessayez.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+      );
     }
   } catch (e) {
     showSnackBarOk(context, 'Envoi impossible. Écrivez à $bugMail ($e)');

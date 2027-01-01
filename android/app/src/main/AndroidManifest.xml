@@ -2,17 +2,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    
+
     <application
         android:label="starwords"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        
-        <!-- ✅ AJOUTEZ LE META-DATA ADMOB ICI, DANS <application> -->
+
+        <!-- AdMob -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713"/>
-        
+
         <activity
             android:name="com.starwords.MainActivity"
             android:exported="true"
@@ -22,37 +22,55 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
-            
+
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"/>
-                
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        
-        <!-- Don't delete the meta-data below.
-             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+
+        <!-- Ne pas supprimer : utilisé par le tool Flutter pour générer
+             GeneratedPluginRegistrant.java -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
-    
-    <!-- Required to query activities that can process text -->
+
+    <!-- UN SEUL bloc <queries> : fusion des trois besoins.
+         Obligatoire sur Android 11+ pour que les plugins puissent
+         détecter les activités disponibles. -->
     <queries>
+        <!-- 1) PROCESS_TEXT : requis par le plugin Flutter de base -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+
+        <!-- 2) VIEW https : pour url_launcher / forçage mise à jour -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+
+        <!-- 3) SENDTO mailto : pour flutter_email_sender et
+             url_launcher (launchUrl mailto:). Sans ça, canLaunchUrl
+             renvoie false et FlutterEmailSender lève
+             PlatformException(ACTIVITY_NOT_FOUND). -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+
+        <!-- 4) SEND + mailto : certains clients mail (Thunderbird)
+             se déclarent sur ACTION_SEND avec type message/rfc822
+             plutôt que SENDTO. On couvre les deux. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="message/rfc822" />
+        </intent>
     </queries>
-    
-    <!-- En vue forçage mise à jour-->
-    <queries>
-    <intent>
-        <action android:name="android.intent.action.VIEW" />
-        <data android:scheme="https" />
-    </intent>
-</queries>
 </manifest>

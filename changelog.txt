@@ -320,4 +320,5 @@ abandon branche 3.9.
     Modification de "Rechercher un partenaire/Refuser de nouveaux partenaires"    
 3.10.5
     Corrections report_bug
-    
+3.10.6
+    Corrections report_bug
