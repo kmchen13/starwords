@@ -83,6 +83,8 @@ abstract class ScrabbleNet {
 
   void Function(String message)? onStatusUpdate;
 
+  void Function()? onWaiting;
+
   /// En mode local déconnecte TDP ert UDP. En mode WEB rien à faire
   Future<void> disconnect();
 

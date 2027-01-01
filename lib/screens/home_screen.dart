@@ -5,12 +5,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:starwords/services/game_storage.dart';
 import 'package:starwords/services/settings_service.dart';
-import 'package:starwords/services/app_log.dart';
+import 'package:starwords/screens/report_bug.dart';
 import 'package:starwords/services/game_initializer.dart';
 import 'package:starwords/services/game_callback_manager.dart'; // 🔥 NOUVEAU
 import 'package:starwords/models/game_state.dart';
 import 'package:starwords/services/utility.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:starwords/network/scrabble_net.dart';
 import '../constants.dart';
 import 'game_screen.dart';
@@ -41,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _navigated = false;
   GameState? _bufferedGameState;
   String _searchStatus = "";
+  bool _isWaiting = false;
 
   @override
   void didChangeDependencies() {
@@ -216,6 +216,10 @@ class _HomeScreenState extends State<HomeScreen>
       }
     };
 
+    _net.onWaiting = () {
+      if (mounted) setState(() => _isWaiting = true);
+    };
+
     // ✅ Écouter le match avec un partenaire (direct)
     _net.onMatched = _handleMatched;
 
@@ -341,6 +345,8 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
+      setState(() => _isWaiting = false);
+
       if (localName == leftName) {
         final gameState = GameInitializer.createGame(
           isLeft: true,
@@ -376,6 +382,15 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         );
       }
+    });
+  }
+
+  void _cancelSearch() {
+    _net.disconnect();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() {
+      _isWaiting = false;
+      _searchStatus = "Recherche annulée";
     });
   }
 
@@ -430,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen>
               child: Text(
                 targetPlayer != null
                     ? "Recherche de ${displayName(targetPlayer)}"
-                    : "Recherche d'un adversaire...",
+                    : "Recherche d'un partenaire...",
                 style: const TextStyle(fontSize: 14),
               ),
             ),
@@ -444,13 +459,7 @@ class _HomeScreenState extends State<HomeScreen>
         action: SnackBarAction(
           label: "Annuler",
           textColor: Colors.white,
-          onPressed: () {
-            _net.disconnect();
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            setState(() {
-              _searchStatus = "Recherche annulée";
-            });
-          },
+          onPressed: _cancelSearch,
         ),
       ),
     );
@@ -501,11 +510,18 @@ class _HomeScreenState extends State<HomeScreen>
               // ✅ Bouton "Recherche aléatoire
               ElevatedButton(
                 onPressed: () {
-                  _startSearching(null); // ✅ Recherche aléatoire
+                  if (_isWaiting) {
+                    _cancelSearch();
+                  } else {
+                    _startSearching(null);
+                  }
                 },
-                child: const Text("Rechercher un partenaire"),
+                child: Text(
+                  _isWaiting
+                      ? "Refuser d'autres partenaires"
+                      : "Rechercher un partenaire",
+                ),
               ),
-
               // ✅ Liste des joueurs libres (troncature du nom + défilement)
               if (_freePlayers.isNotEmpty) ...[
                 const Divider(height: 20),
@@ -732,16 +748,9 @@ class _HomeScreenState extends State<HomeScreen>
                 child: const Text("Quitter"),
               ),
               ElevatedButton.icon(
-                icon: const Icon(Icons.share),
+                icon: const Icon(Icons.bug_report),
                 label: const Text("Signaler un bug"),
-                onPressed: () async {
-                  final file = await AppLog().getFile();
-                  if (file != null && await file.exists()) {
-                    await Share.shareXFiles([
-                      XFile(file.path),
-                    ], text: 'Logs Scrabble P2P');
-                  }
-                },
+                onPressed: () => reportBug(context),
               ),
             ] else
               const Text("P2P non disponible sur navigateur"),

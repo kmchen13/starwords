@@ -2,7 +2,7 @@ name: starwords
 description: "A new word game with Star bonus."
 publish_to: 'none'
 
-version: 3.10.2+4
+version: 3.10.3+5
 
 environment:
   sdk: ^3.7.2
@@ -29,6 +29,7 @@ dependencies:
   app_badge_plus: ^1.2.3
   google_mobile_ads: ^2.3.0
   device_info_plus: ^10.1.0
+  flutter_email_sender: ^6.0.3
  
 
 flutter_icons:

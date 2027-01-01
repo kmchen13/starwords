@@ -51,6 +51,9 @@ class LocalNet implements ScrabbleNet {
   void Function(GameState)? onGameStateReceived;
 
   @override
+  void Function()? onWaiting;
+
+  @override
   Future<void> connect({
     required String localName,
     required String expectedName,

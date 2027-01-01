@@ -172,16 +172,19 @@ class RelayNet implements ScrabbleNet {
   onMatched;
 
   @override
+  void Function()? onWaiting;
+
+  @override
   Future<void> connect({
     required String localName,
     required String expectedName,
     required int startTime,
   }) async {
     // Nettoyer tous les pending (nouvelle partie)
-    await _clearAllPendingGameStates();
-    await _clearAllPendingGameOver();
-    _pendingGameState = null;
-    _pendingGameOver = null;
+    // await _clearAllPendingGameStates();
+    // await _clearAllPendingGameOver();
+    // _pendingGameState = null;
+    // _pendingGameOver = null;
 
     onStatusUpdate?.call("Connexion au serveur relai $_relayServerUrl...");
     try {
@@ -198,7 +201,7 @@ class RelayNet implements ScrabbleNet {
 
       if (res.statusCode == 200) {
         onStatusUpdate?.call(
-          "Connecté au serveur WEB relais $_relayServerUrl, en attente d'un joueur",
+          "Connecté au serveur WEB relais $_relayServerUrl, en attente d'un partenaire",
         );
       } else if (res.statusCode == 503) {
         onStatusUpdate?.call(
@@ -233,6 +236,7 @@ class RelayNet implements ScrabbleNet {
         onStatusUpdate?.call(
           "Connecté au serveur WEB relais $_relayServerUrl, en attente d'un partenaire...",
         );
+        onWaiting?.call();
         startPolling(localName);
       } else {
         if (debug)

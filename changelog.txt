@@ -313,5 +313,9 @@ abandon branche 3.9.
     Modification message alerte réseau inaccessible
     Modification README
     Mise à jour des aoppellations starwords
-    
+3.10.3
+    Modification README
+3.10.4
+    Finalisation bug_report
+    Modification de "Rechercher un partenaire/Refuser de nouveaux partenaires"    
         

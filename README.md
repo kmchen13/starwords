@@ -11,7 +11,7 @@ La fin de partie n'est pas seulement quand un joueur n'a plus de lettres. Il fau
 
 Téléchargez la dernière release, suivre les instructions d'installation selon votre appareil. 
 Généralement le fichier .apk aura été installé dans le dossier "Téléchargements". Cliquez dessus pour déclencher l'installation.
-Pour le moment cette application n'a pas été installée sur Google Play et autres Apple et il vous faudra accepter de l'analyser pour l'installer.
+Pour le moment cette application n'a pas été installée sur Google Play et autres Apple store et il vous faudra accepter de l'analyser pour l'installer.
 
 Lancez l'application.
 A la première execution vous devrez entrer un identifiant, valider pour pouvoir rechercher un partenaire.
