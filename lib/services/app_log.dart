@@ -12,8 +12,12 @@ class AppLog {
 
   final List<String> _buffer = [];
   File? _file;
+  bool _initialized = false;
 
+  /// À appeler une seule fois au démarrage (dans main(), après
+  /// WidgetsFlutterBinding.ensureInitialized()).
   Future<void> init() async {
+    if (_initialized) return;
     final dir = await getApplicationDocumentsDirectory();
     _file = File('${dir.path}/scrabble.log');
 
@@ -25,6 +29,7 @@ class AppLog {
         _buffer.addAll(existing);
       }
     }
+    _initialized = true;
   }
 
   void log(String tag, String message) {
@@ -35,11 +40,30 @@ class AppLog {
       _buffer.removeAt(0);
     }
 
-    // réécrit le fichier entier → garantit la taille max
+    // Réécrit le fichier entier → garantit la taille max.
+    // Si init() n'a pas été appelé, _file est null et rien n'est écrit :
+    // le buffer reste la source de vérité.
     _file?.writeAsStringSync(_buffer.join('\n') + '\n', mode: FileMode.write);
   }
 
-  Future<File?> getFile() async => _file;
+  /// Nombre de lignes de log actuellement disponibles (mémoire).
+  int get length => _buffer.length;
+
+  /// True si au moins une ligne de log est disponible.
+  bool get hasLogs => _buffer.isNotEmpty;
+
+  /// Retourne le fichier de log, en le créant/écrivant depuis le buffer
+  /// s'il n'existe pas encore sur disque. Retourne null uniquement si
+  /// init() n'a jamais été appelé.
+  Future<File?> getFile() async {
+    final file = _file;
+    if (file == null) return null;
+
+    if (!await file.exists() && _buffer.isNotEmpty) {
+      await file.writeAsString(_buffer.join('\n') + '\n', mode: FileMode.write);
+    }
+    return file;
+  }
 
   List<String> get buffer => List.unmodifiable(_buffer);
 
