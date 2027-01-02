@@ -78,7 +78,7 @@ sub mask {
 
 sub line_of { my ($s, $p) = @_; return 1 + (substr($s, 0, $p) =~ tr/\n//) }
 
-my ($total, @conditions) = (0);
+my ($total, @manual) = (0);
 
 sub process_file {
     my ($file) = @_;
@@ -94,8 +94,10 @@ sub process_file {
     my $m = mask($src);
     my @edits;    # [début, longueur, nouveau texte]
 
-    while ($m =~ /(?<![\w.\$])(?:debugPrint|print)\s*\(/g) {
+    while ($m =~ /(?<![\w.\$])(?:debugPrint|print|AppLog\(\)\.log)\s*\(/g) {
         my ($start, $arg) = ($-[0], $+[0]);
+        my $done = substr($m, $start, 6) eq 'AppLog';
+        next if $done && substr($src, $arg) !~ /\A\s*['"]DEBUG['"]/;
         my ($i, $depth) = ($arg, 1);
         while ($i < length($m) && $depth) {
             my $c = substr($m, $i++, 1);
@@ -104,40 +106,67 @@ sub process_file {
         }
         if ($depth) { warn "$rel:" . line_of($src, $start) . " parenthèse non fermée\n"; next }
 
-        my $expr = substr($src, $arg, $i - 1 - $arg);
-        $expr =~ s/,\s*wrapWidth\s*:\s*[\w.]+//;
-        # AppLog().log attend du texte : on convertit les autres objets
-        if ($expr !~ /^\s*r?['"]/) {
-            $expr =~ s/^\s+|[\s,]+$//g;
-            $expr = "'\${$expr}'";
+        my $before = substr($m, 0, $start);
+        my $guarded = $before =~ /(?<!\w)if\s*\(\s*debug\s*\)\s*\z/;
+        next if $done && $guarded;
+
+        # « if » n'est valable qu'en début d'instruction, et sans « else » après
+        my $prefix = '';
+        if (!$guarded) {
+            pos($m) = $i;
+            if ($before =~ /(?:\A|[{};)]|\belse|\b(?:case\b[^;{}]*|default\s*):)\s*\z/
+                && $m !~ /\G\s*;\s*else\b/) {
+                $prefix = 'if (debug) ';
+            }
+            else { push @manual, "$rel:" . line_of($src, $start) }
         }
 
-        # Retire un « if (debug) » placé juste devant (sauf « else if »)
-        my $from = $start;
-        if (substr($m, 0, $start) =~ /(?<!\w)if\s*\(\s*debug\s*\)\s*\z/) {
-            my $if_at = $-[0];
-            $from = $if_at unless substr($m, 0, $if_at) =~ /\belse\s*\z/;
+        my $new;
+        if ($done) {
+            next unless $prefix;
+            $new = $prefix . substr($src, $start, $i - $start);
         }
-        push @edits, [$from, $i - $from, "$CALL$expr)"];
-        print "$rel:", line_of($src, $start), "\n" if $dry;
+        else {
+            my $expr = substr($src, $arg, $i - 1 - $arg);
+            $expr =~ s/,\s*wrapWidth\s*:\s*[\w.]+//;
+            # AppLog().log attend du texte : on convertit les autres objets
+            if ($expr !~ /^\s*r?['"]/) {
+                $expr =~ s/^\s+|[\s,]+$//g;
+                $expr = "'\${$expr}'";
+            }
+            $new = "$prefix$CALL$expr)";
+        }
+        push @edits, [$start, $i - $start, $new];
         pos($m) = $i;
     }
 
     my $out = $src;
     substr($out, $_->[0], $_->[1]) = $_->[2] for reverse @edits;
 
-    # Conditions sur debug qui subsistent (blocs { } par exemple)
-    my $om = mask($out);
-    while ($om =~ /\bif\s*\([^(){};]*\bdebug\b[^(){};]*\)/g) {
-        next if $dry && grep { $_->[0] <= $-[0] && $-[0] < $_->[0] + $_->[1] } @edits;
-        push @conditions, "$rel:" . line_of($out, $-[0]);
+    # Affiche les lignes obtenues (numéro = ligne dans le fichier d'origine)
+    my $shift = 0;
+    for my $e (@edits) {
+        my ($from, $len, $new) = @$e;
+        my $pos = $from + $shift;
+        my $bol = rindex($out, "\n", $pos - 1) + 1;
+        $bol = 0 if $pos == 0;
+        # Inclut le « if (debug) » placé sur une ligne précédente
+        if (substr($out, 0, $pos) =~ /(?<!\w)if\s*\(\s*debug\s*\)\s*\z/) {
+            my $if_at = $-[0];
+            $bol = rindex($out, "\n", $if_at) + 1;
+        }
+        my $eol = index($out, "\n", $pos + length $new);
+        $eol = length $out if $eol < 0;
+        print "$rel:", line_of($src, $from), "\n",
+              substr($out, $bol, $eol - $bol), "\n";
+        $shift += length($new) - $len;
     }
 
     return unless @edits;
     $total += @edits;
     return if $dry;
 
-    if ($om =~ /^\s*part\s+of\b/m) {
+    if (mask($out) =~ /^\s*part\s+of\b/m) {
         warn "$rel : fichier « part of », ajoutez l'import dans le fichier principal\n";
     }
     elsif ($out !~ /^import\s+['"][^'"]*app_log\.dart['"]/m) {
@@ -158,7 +187,7 @@ sub process_file {
 find({ wanted => sub { process_file($File::Find::name) }, no_chdir => 1 }, $LIB);
 
 print "\nTotal : $total appel(s)", ($dry ? " (simulation)" : ""), "\n";
-if (@conditions) {
-    print "\nConditions « debug » restantes, à vérifier à la main :\n";
-    print "  $_\n" for @conditions;
+if (@manual) {
+    print "\nSans « if (debug) » (à traiter à la main) :\n";
+    print "  $_\n" for @manual;
 }

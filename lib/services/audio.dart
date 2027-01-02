@@ -3,6 +3,9 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:starwords/services/settings_service.dart';
 
+import 'package:starwords/services/app_log.dart';
+import 'package:starwords/constants.dart';
+
 class AudioService {
   final AudioPlayer _player = AudioPlayer();
 
@@ -30,7 +33,7 @@ class AudioService {
     try {
       await _player.play(AssetSource('sounds/notify.wav'));
     } catch (e) {
-      print('Erreur lecture son : $e');
+      if (debug) AppLog().log('DEBUG', 'Erreur lecture son : $e');
     }
   }
 }

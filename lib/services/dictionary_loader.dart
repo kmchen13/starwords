@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:starwords/constants.dart';
@@ -44,16 +45,18 @@ Future<void> _loadDefaultDictionaryInternal(ScrabbleLanguage langEnum) async {
     dictionaryService.setLanguage(langEnum);
 
     if (debug) {
-      print(
-        '[Dictionary] '
-        '${dictionaryService.size} mots chargés '
-        '(${langEnum.name})',
-      );
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          '[Dictionary] '
+              '${dictionaryService.size} mots chargés '
+              '(${langEnum.name})',
+        );
     }
   } catch (e, stack) {
-    debugPrint('Dictionary load error: $e');
+    if (debug) AppLog().log('DEBUG', 'Dictionary load error: $e');
 
-    debugPrint('$stack');
+    if (debug) AppLog().log('DEBUG', '$stack');
 
     _showDictionaryError(e);
   } finally {

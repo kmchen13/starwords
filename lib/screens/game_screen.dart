@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -590,7 +591,11 @@ class _GameScreenState extends State<GameScreen> {
         // ✅ Réinitialiser _lettersPlacedThisTurn pour neutraliser _returnLetterToRack
         clearLettersPlacedThisTurn();
 
-        if (debug) print("${logHeader('handleSubmit')} Sauvegarde après envoi");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('handleSubmit')} Sauvegarde après envoi",
+          );
         gameStorage.save(_gameState);
 
         setState(() => _appBarTitle = getDefaultTitle());
@@ -797,7 +802,10 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void dispose() {
     if (debug)
-      print("${logHeader('gameScreen.dispose')} ${identityHashCode(this)}");
+      AppLog().log(
+        'DEBUG',
+        "${logHeader('gameScreen.dispose')} ${identityHashCode(this)}",
+      );
     _net.onError = null;
     if (!_pollingTransferred) {
       _net.stopPolling();
@@ -1185,7 +1193,8 @@ class _GameScreenState extends State<GameScreen> {
                           widget.net.sendGameQuit(user, partner);
                           widget.net.resetGameOver();
                         } catch (e) {
-                          print("⛔ Erreur abandon: $e");
+                          if (debug)
+                            AppLog().log('DEBUG', "⛔ Erreur abandon: $e");
                         }
 
                         await gameStorage.delete(partner);

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -66,7 +67,8 @@ class LocalNet implements ScrabbleNet {
     settings.localPort = localPort;
 
     if (debug)
-      debugPrint(
+      AppLog().log(
+        'DEBUG',
         '${logHeader("LocalNet")} TCP server bound to port $localPort',
       );
 
@@ -90,7 +92,10 @@ class LocalNet implements ScrabbleNet {
 
         final udpMsg = utf8.decode(datagram.data);
         if (debug)
-          debugPrint('${logHeader("LocalNet")} Message UDP reçu: $udpMsg');
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} Message UDP reçu: $udpMsg',
+          );
 
         if (udpMsg.startsWith('SCRABBLE_CONNECT:')) {
           final parts = udpMsg.split(':');
@@ -113,7 +118,8 @@ class LocalNet implements ScrabbleNet {
           );
 
           if (debug)
-            debugPrint(
+            AppLog().log(
+              'DEBUG',
               '${logHeader("LocalNet")} $localName: partenaire détecté $remoteName',
             );
 
@@ -133,7 +139,8 @@ class LocalNet implements ScrabbleNet {
                   'SCRABBLE_ACK:$localName:$localIP:$localPort:$startTime:$remoteName:$remoteIP:$remotePort:$remoteStartTime';
               socket.writeln(tcpMsg);
               if (debug)
-                debugPrint(
+                AppLog().log(
+                  'DEBUG',
                   '${logHeader("LocalNet")} TCP ACK envoyé sur remotePort ${socket.remotePort}: $tcpMsg',
                 );
 
@@ -143,9 +150,11 @@ class LocalNet implements ScrabbleNet {
                   .transform(const LineSplitter())
                   .listen((tcpMsg) {
                     if (debug) {
-                      debugPrint(
-                        '${logHeader("LocalNet")} TCP reçu (après ACK): $tcpMsg',
-                      );
+                      if (debug)
+                        AppLog().log(
+                          'DEBUG',
+                          '${logHeader("LocalNet")} TCP reçu (après ACK): $tcpMsg',
+                        );
                     }
 
                     // On ne crée pas de GameState ici
@@ -155,7 +164,8 @@ class LocalNet implements ScrabbleNet {
                       onGameStateReceived?.call(gameState);
                     } catch (_) {
                       if (debug)
-                        debugPrint(
+                        AppLog().log(
+                          'DEBUG',
                           '${logHeader("LocalNet")} Message non JSON ignoré.',
                         );
                     }
@@ -174,7 +184,10 @@ class LocalNet implements ScrabbleNet {
               );
             } catch (e) {
               if (debug)
-                debugPrint('${logHeader("LocalNet")} Erreur envoi ACK: $e');
+                AppLog().log(
+                  'DEBUG',
+                  '${logHeader("LocalNet")} Erreur envoi ACK: $e',
+                );
             }
           }
         }
@@ -202,14 +215,16 @@ class LocalNet implements ScrabbleNet {
       );
       onStatusUpdate?.call('Connection au serveur...');
       if (debug)
-        debugPrint(
+        AppLog().log(
+          'DEBUG',
           '${logHeader("LocalNet")} UDP CONNECT envoyé: $udpMsg sur port $udpPort',
         );
     });
   }
 
   void _closeBroadcast() {
-    if (debug) debugPrint('${logHeader("LocalNet")} Closing broadcast');
+    if (debug)
+      AppLog().log('DEBUG', '${logHeader("LocalNet")} Closing broadcast');
     _broadcastTimer?.cancel();
     _broadcastTimer = null;
     _udpSocket?.close();
@@ -226,7 +241,8 @@ class LocalNet implements ScrabbleNet {
         .transform(const LineSplitter())
         .listen((tcpMsg) {
           _closeBroadcast();
-          if (debug) debugPrint('${logHeader("LocalNet")} TCP reçu: $tcpMsg');
+          if (debug)
+            AppLog().log('DEBUG', '${logHeader("LocalNet")} TCP reçu: $tcpMsg');
 
           if (tcpMsg.trim().startsWith('SCRABBLE_ACK:')) {
             // @todo implémenter la possibilité d'envoyer des messages; switch ($startswith)
@@ -246,11 +262,13 @@ class LocalNet implements ScrabbleNet {
           } else if (tcpMsg.trim().startsWith('SCRABBLE_QUIT:')) {
             final parts = tcpMsg.split(':');
             if (parts.length < 4) {
-              if (debug) print("[localNet] 🛑 Message QUIT mal formé");
+              if (debug)
+                AppLog().log('DEBUG', "[localNet] 🛑 Message QUIT mal formé");
               return;
             }
             sendGameQuit(parts[1], parts[2]);
-            if (debug) print("[localNet] 🛑 Le partenaire a abandonné");
+            if (debug)
+              AppLog().log('DEBUG', "[localNet] 🛑 Le partenaire a abandonné");
             gameStorage.delete(parts[3]);
             disconnect();
             onConnectionClosed?.call();
@@ -261,7 +279,8 @@ class LocalNet implements ScrabbleNet {
               onGameStateReceived?.call(gameState);
             } catch (e) {
               if (debug)
-                debugPrint(
+                AppLog().log(
+                  'DEBUG',
                   '${logHeader("LocalNet")} Message TCP inattendu: $tcpMsg\nErreur: $e',
                 );
             }
@@ -277,9 +296,11 @@ class LocalNet implements ScrabbleNet {
 
     if (_peerSocket == null) {
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ⚠️ _peerSocket est null (tentative $attempt) — retry dans 300ms...',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ⚠️ _peerSocket est null (tentative $attempt) — retry dans 300ms...',
+          );
       }
       if (attempt < 10) {
         Future.delayed(const Duration(milliseconds: 300), () {
@@ -287,7 +308,10 @@ class LocalNet implements ScrabbleNet {
         });
       } else {
         if (debug)
-          debugPrint('${logHeader("LocalNet")} ❌ Abandon après 10 tentatives.');
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ❌ Abandon après 10 tentatives.',
+          );
 
         onError?.call(
           'Impossible d\'envoyer le GameState après 10 tentatives.',
@@ -300,15 +324,19 @@ class LocalNet implements ScrabbleNet {
       _peerSocket!.writeln(jsonString);
       _peerSocket!.flush();
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ✅ GameState envoyé sur port TCP ${_peerSocket!.remotePort}',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ✅ GameState envoyé sur port TCP ${_peerSocket!.remotePort}',
+          );
       }
     } catch (e) {
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ❌ Erreur lors de l\'envoi du GameState: $e',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ❌ Erreur lors de l\'envoi du GameState: $e',
+          );
       }
     }
   }
@@ -322,9 +350,11 @@ class LocalNet implements ScrabbleNet {
 
     if (_peerSocket == null) {
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ⚠️ _peerSocket est null (tentative $attempt) — retry dans 300ms...',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ⚠️ _peerSocket est null (tentative $attempt) — retry dans 300ms...',
+          );
       }
       if (attempt < 10) {
         Future.delayed(const Duration(milliseconds: 300), () {
@@ -332,7 +362,10 @@ class LocalNet implements ScrabbleNet {
         });
       } else {
         if (debug)
-          debugPrint('${logHeader("LocalNet")} ❌ Abandon envoi gameOver.');
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ❌ Abandon envoi gameOver.',
+          );
 
         onError?.call('Impossible d\'envoyer le gameOver après 10 tentatives.');
       }
@@ -343,15 +376,19 @@ class LocalNet implements ScrabbleNet {
       _peerSocket!.writeln(jsonString);
       _peerSocket!.flush();
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ✅ gameOver envoyé sur port TCP ${_peerSocket!.remotePort}',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ✅ gameOver envoyé sur port TCP ${_peerSocket!.remotePort}',
+          );
       }
     } catch (e) {
       if (debug) {
-        debugPrint(
-          '${logHeader("LocalNet")} ❌ Erreur lors de l\'envoi du gameOver: $e',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            '${logHeader("LocalNet")} ❌ Erreur lors de l\'envoi du gameOver: $e',
+          );
       }
     }
   }
@@ -376,7 +413,7 @@ class LocalNet implements ScrabbleNet {
     onStatusUpdate?.call('Déconnecté');
 
     if (debug) {
-      debugPrint('${logHeader("LocalNet")} Déconnecté');
+      if (debug) AppLog().log('DEBUG', '${logHeader("LocalNet")} Déconnecté');
     }
   }
 
@@ -411,7 +448,10 @@ class LocalNet implements ScrabbleNet {
     _peerSocket?.writeln(quitMessage);
 
     if (debug)
-      print("[localNet] 🛑 Partie abandonnée par ${settings.localUserName}");
+      AppLog().log(
+        'DEBUG',
+        "[localNet] 🛑 Partie abandonnée par ${settings.localUserName}",
+      );
 
     // Fermer la socket
     disconnect();

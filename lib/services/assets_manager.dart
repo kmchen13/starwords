@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -25,7 +26,7 @@ class AssetManager {
     final path = _desktopAssetPath(assetPath);
 
     if (debug) {
-      print('[AssetManager] loadString $path');
+      if (debug) AppLog().log('DEBUG', '[AssetManager] loadString $path');
     }
 
     final file = File(path);
@@ -47,7 +48,7 @@ class AssetManager {
     final path = _desktopAssetPath(assetPath);
 
     if (debug) {
-      print('[AssetManager] loadBytes $path');
+      if (debug) AppLog().log('DEBUG', '[AssetManager] loadBytes $path');
     }
 
     final file = File(path);

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:starwords/services/game_storage.dart';
@@ -97,13 +98,17 @@ class GameUpdateHandler {
     if (iAmLeft) {
       // Je suis G, je reçois le GAMEOVER de D
       if (debug) {
-        print("$logHeader(GameUpdateHandler) Je suis G, reçois GAMEOVER de D");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "$logHeader(GameUpdateHandler) Je suis G, reçois GAMEOVER de D",
+          );
       }
       await gameStorage.delete(finalState.partnerFrom(me));
       if (onGameOver != null) {
         onGameOver!.call(finalState);
       } else {
-        print("⚠️ onGameOver est NULL !");
+        if (debug) AppLog().log('DEBUG', "⚠️ onGameOver est NULL !");
       }
       return;
     }

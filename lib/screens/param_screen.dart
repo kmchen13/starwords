@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -58,7 +59,8 @@ class _ParamScreenState extends State<ParamScreen> {
       await net.disconnect();
     } catch (e) {
       if (debug) {
-        print('Erreur lors de la déconnexion du relay : $e');
+        if (debug)
+          AppLog().log('DEBUG', 'Erreur lors de la déconnexion du relay : $e');
       }
     }
   }
@@ -248,9 +250,11 @@ class _ParamScreenState extends State<ParamScreen> {
       dictionaryService.replaceFromText(response.body, langEnum);
       dictionaryService.setLanguage(langEnum);
       if (debug) {
-        print(
-          'Dictionnaire $language chargé avec ${dictionaryService.size} mots.',
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            'Dictionnaire $language chargé avec ${dictionaryService.size} mots.',
+          );
       }
     } else {
       throw Exception(

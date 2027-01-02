@@ -3,6 +3,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:app_badge_plus/app_badge_plus.dart';
 import 'package:hive/hive.dart';
+import 'package:starwords/services/app_log.dart';
+import 'package:starwords/constants.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
@@ -50,7 +52,11 @@ class NotificationService {
     try {
       await AppBadgePlus.updateBadge(count);
     } catch (e) {
-      print("⚠️ updateBadge non supporté sur cette plateforme: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "⚠️ updateBadge non supporté sur cette plateforme: $e",
+        );
     }
   }
 
@@ -58,7 +64,7 @@ class NotificationService {
     try {
       await _box?.put(_badgeKey, count);
     } catch (e) {
-      print("⚠️ persistance badge échouée: $e");
+      if (debug) AppLog().log('DEBUG', "⚠️ persistance badge échouée: $e");
     }
   }
 
@@ -84,7 +90,7 @@ class NotificationService {
     try {
       await _plugin.show(badgeCount, 'Scrabble', message, details);
     } catch (e, st) {
-      print("⚠️ showGameMessage échoué: $e\n$st");
+      if (debug) AppLog().log('DEBUG', "⚠️ showGameMessage échoué: $e\n$st");
     }
   }
 
@@ -95,7 +101,8 @@ class NotificationService {
     try {
       await _plugin.cancelAll();
     } catch (e, st) {
-      print("⚠️ clearBadge cancelAll échoué: $e\n$st");
+      if (debug)
+        AppLog().log('DEBUG', "⚠️ clearBadge cancelAll échoué: $e\n$st");
     }
   }
 }

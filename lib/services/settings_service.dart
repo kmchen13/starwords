@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 // services/settings_service.dart
 
+import 'package:starwords/services/app_log.dart';
 import 'package:starwords/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -30,9 +31,11 @@ Future<void> loadSettings() async {
   if (jsonString != null) {
     settings = UserSettings.fromJson(json.decode(jsonString));
   } else {
-    print(
-      "Aucun réglage trouvé pour la clé $key, utilisation des valeurs par défaut.",
-    );
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "Aucun réglage trouvé pour la clé $key, utilisation des valeurs par défaut.",
+      );
     settings = UserSettings.defaultSettings(); // valeurs par défaut
   }
 }

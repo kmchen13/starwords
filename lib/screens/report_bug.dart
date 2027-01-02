@@ -41,10 +41,12 @@ Future<void> reportBug(BuildContext context) async {
       await FlutterEmailSender.send(email);
       return; // succès
     } on PlatformException catch (e) {
-      debugPrint(
-        'reportBug: FlutterEmailSender FAIL code=${e.code} '
-        'message=${e.message} details=${e.details}',
-      );
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          'reportBug: FlutterEmailSender FAIL code=${e.code} '
+              'message=${e.message} details=${e.details}',
+        );
 
       // Aucune app mail capable de gérer mailto: → message clair.
       // (FlutterEmailSender lève PlatformException quand l'intent

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -74,7 +75,8 @@ class _HomeScreenState extends State<HomeScreen>
     try {
       savedIds = await gameStorage.listSavedGames();
     } catch (e) {
-      print('[HomeScreen] Erreur chargement sauvegardes: $e');
+      if (debug)
+        AppLog().log('DEBUG', '[HomeScreen] Erreur chargement sauvegardes: $e');
       // savedIds reste vide, on continue
     }
 
@@ -106,7 +108,11 @@ class _HomeScreenState extends State<HomeScreen>
       // freePlayers reste vide, on continue sans polling
     } catch (e) {
       // Autre erreur inattendue (ex: décodage JSON)
-      print('[HomeScreen] Erreur inattendue getFreePlayers: $e');
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          '[HomeScreen] Erreur inattendue getFreePlayers: $e',
+        );
       // freePlayers reste vide, on continue
     }
 
@@ -133,7 +139,11 @@ class _HomeScreenState extends State<HomeScreen>
         setState(() => _savedGames = ids);
       }
     } catch (e) {
-      print('[HomeScreen] Erreur refresh parties sauvegardées: $e');
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          '[HomeScreen] Erreur refresh parties sauvegardées: $e',
+        );
     }
   }
 
@@ -154,7 +164,8 @@ class _HomeScreenState extends State<HomeScreen>
         setState(() => _freePlayers = filtered);
       }
     } catch (e) {
-      print('[HomeScreen] Erreur refresh joueurs libres: $e');
+      if (debug)
+        AppLog().log('DEBUG', '[HomeScreen] Erreur refresh joueurs libres: $e');
     } finally {
       if (mounted) {
         setState(() => _loadingFreePlayers = false);
@@ -165,7 +176,11 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     if (debug) {
-      print("${logHeader('homeScreen.dispose')} ${identityHashCode(this)}");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('homeScreen.dispose')} ${identityHashCode(this)}",
+        );
     }
     if (!_pollingTransferredToGame) {
       _net.stopPolling();
@@ -188,7 +203,8 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      print('[HomeScreen] App resumed, refreshing data...');
+      if (debug)
+        AppLog().log('DEBUG', '[HomeScreen] App resumed, refreshing data...');
       if (!_loading) {
         _refreshData();
       }
@@ -199,7 +215,11 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     if (debug) {
-      print("${logHeader('homeScreen.initState')} ${identityHashCode(this)}");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('homeScreen.initState')} ${identityHashCode(this)}",
+        );
     }
     WidgetsBinding.instance.addObserver(this);
 
@@ -209,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen>
     // ✅ Écouter les mises à jour de statut (direct, pas dans le manager)
     _net.onStatusUpdate = (msg) {
       if (mounted) {
-        print('[HomeScreen] Status: $msg');
+        if (debug) AppLog().log('DEBUG', '[HomeScreen] Status: $msg');
         setState(() {
           _searchStatus = msg;
         });
@@ -228,9 +248,11 @@ class _HomeScreenState extends State<HomeScreen>
       owner: 'home',
       onGameState: (GameState gameState) {
         if (debug) {
-          print(
-            '$logHeader(HomeScreen.onGameStateReceived) GameState reçu de ${gameState.partnerFrom(settings.localUserName)}',
-          );
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              '$logHeader(HomeScreen.onGameStateReceived) GameState reçu de ${gameState.partnerFrom(settings.localUserName)}',
+            );
         }
         if (!mounted) return;
 
@@ -242,9 +264,11 @@ class _HomeScreenState extends State<HomeScreen>
       },
       onGameOver: (GameState gameState) async {
         if (debug) {
-          print(
-            '$logHeader(HomeScreen.onGameOverReceived) GameOver reçu de ${gameState.partnerFrom(settings.localUserName)}',
-          );
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              '$logHeader(HomeScreen.onGameOverReceived) GameOver reçu de ${gameState.partnerFrom(settings.localUserName)}',
+            );
         }
         if (!mounted) return;
 
@@ -274,9 +298,11 @@ class _HomeScreenState extends State<HomeScreen>
 
       onGameQuit: (String partner) {
         if (debug) {
-          print(
-            '$logHeader(HomeScreen.onGameQuitReceived) GameQuit reçu de $partner',
-          );
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              '$logHeader(HomeScreen.onGameQuitReceived) GameQuit reçu de $partner',
+            );
         }
 
         if (!mounted) return;
@@ -303,7 +329,8 @@ class _HomeScreenState extends State<HomeScreen>
       },
 
       onError: (String message) {
-        print('[HomeScreen] Erreur réseau: $message');
+        if (debug)
+          AppLog().log('DEBUG', '[HomeScreen] Erreur réseau: $message');
         if (!mounted) return;
         // Optionnel : afficher un snackbar
         ScaffoldMessenger.of(
@@ -331,9 +358,11 @@ class _HomeScreenState extends State<HomeScreen>
   }) {
     final localName = settings.localUserName;
 
-    print(
-      "DEBUG onMatched triggered: local=$localName, left=$leftName, right=$rightName, _navigated=$_navigated",
-    );
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "DEBUG onMatched triggered: local=$localName, left=$leftName, right=$rightName, _navigated=$_navigated",
+      );
 
     if (_navigated)
       return; //erreur: on peut avoir navigué vers gameScreen et recevoir un match pour une autre partie
@@ -699,9 +728,11 @@ class _HomeScreenState extends State<HomeScreen>
 
                                   if (saved != null) {
                                     if (debug) {
-                                      print(
-                                        '$logHeader(HomeScreen.sendGameState) saved.leftLetters=${saved.leftLetters.length}, saved.rightLetters=${saved.rightLetters.length}',
-                                      );
+                                      if (debug)
+                                        AppLog().log(
+                                          'DEBUG',
+                                          '$logHeader(HomeScreen.sendGameState) saved.leftLetters=${saved.leftLetters.length}, saved.rightLetters=${saved.rightLetters.length}',
+                                        );
                                     }
                                     if (saved.leftLetters.length == 0 ||
                                         saved.rightLetters.length == 0) {

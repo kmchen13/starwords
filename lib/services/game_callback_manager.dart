@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: BUSL-1.1
 // services/game_callback_manager.dart
 
+import 'package:starwords/services/app_log.dart';
 import 'package:starwords/models/game_state.dart';
+import 'package:starwords/constants.dart';
 
 typedef GameStateCallback = void Function(GameState state);
 typedef GameOverCallback = Future<void> Function(GameState state);
@@ -36,7 +38,11 @@ class GameCallbackManager {
     ErrorCallback? onError,
   }) {
     if (_owner != owner) {
-      print('🔄 GameCallbackManager: $owner prend le contrôle (était $_owner)');
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          '🔄 GameCallbackManager: $owner prend le contrôle (était $_owner)',
+        );
     }
     _owner = owner;
     _gameStateCallback = onGameState;
@@ -49,12 +55,18 @@ class GameCallbackManager {
   /// Retire tous les callbacks (désactive le propriétaire actuel)
   void clearCallbacks({String? owner}) {
     if (owner != null && _owner != owner) {
-      print(
-        '⚠️ Tentative de clear par $owner alors que $_owner est propriétaire',
-      );
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          '⚠️ Tentative de clear par $owner alors que $_owner est propriétaire',
+        );
       return;
     }
-    print('🔄 GameCallbackManager: callbacks clearés (propriétaire $_owner)');
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        '🔄 GameCallbackManager: callbacks clearés (propriétaire $_owner)',
+      );
     _owner = 'none';
     _gameStateCallback = null;
     _gameOverCallback = null;

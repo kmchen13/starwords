@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:starwords/constants.dart';
@@ -45,7 +46,8 @@ class GameStorage {
   Future<void> init() async {
     if (_box != null && _box!.isOpen) {
       if (debug) {
-        print("${logHeader('GameStorage')} déjà initialisé");
+        if (debug)
+          AppLog().log('DEBUG', "${logHeader('GameStorage')} déjà initialisé");
       }
       return;
     }
@@ -56,10 +58,18 @@ class GameStorage {
         _box = Hive.box(_boxName);
       }
       if (debug) {
-        print("${logHeader('GameStorage')} initialisé dans ${_box?.path}");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('GameStorage')} initialisé dans ${_box?.path}",
+          );
       }
     } catch (e) {
-      print("${logHeader('GameStorage')} Erreur init Hive: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} Erreur init Hive: $e",
+        );
     }
   }
 
@@ -87,9 +97,11 @@ class GameStorage {
         final existingUnread = await _box!.get(unreadKey);
         if (existingUnread != null) {
           if (debug) {
-            print(
-              "${logHeader('GameStorage.save')} non lu existant pour $key, save ignoré",
-            );
+            if (debug)
+              AppLog().log(
+                'DEBUG',
+                "${logHeader('GameStorage.save')} non lu existant pour $key, save ignoré",
+              );
           }
           return;
         }
@@ -103,13 +115,19 @@ class GameStorage {
       await _box!.flush();
 
       if (debug) {
-        print(
-          "${logHeader('GameStorage.save')} game.hash(${gameState.hashCode}) sauvegardé sous "
-          "${markAsUnread ? unreadKey : key}${markAsUnread ? ' (non lu)' : ''}",
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('GameStorage.save')} game.hash(${gameState.hashCode}) sauvegardé sous "
+                "${markAsUnread ? unreadKey : key}${markAsUnread ? ' (non lu)' : ''}",
+          );
       }
     } catch (e) {
-      print("${logHeader('GameStorage.save')} Erreur save: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage.save')} Erreur save: $e",
+        );
     }
   }
 
@@ -120,9 +138,14 @@ class GameStorage {
     try {
       await _box!.delete(key);
       await _box!.flush();
-      if (debug) print("${logHeader('GameStorage')} supprimé $key (lu)");
+      if (debug)
+        AppLog().log('DEBUG', "${logHeader('GameStorage')} supprimé $key (lu)");
     } catch (e) {
-      print("${logHeader('GameStorage')} Erreur deleteRead: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} Erreur deleteRead: $e",
+        );
     }
   }
 
@@ -134,9 +157,16 @@ class GameStorage {
       await _box!.delete(unreadKey);
       await _box!.flush();
       if (debug)
-        print("${logHeader('GameStorage')} supprimé $unreadKey (non lu)");
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} supprimé $unreadKey (non lu)",
+        );
     } catch (e) {
-      print("${logHeader('GameStorage')} Erreur deleteUnread: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} Erreur deleteUnread: $e",
+        );
     }
   }
 
@@ -160,13 +190,21 @@ class GameStorage {
         actualKey = unreadKey;
         data = _box!.get(actualKey);
         if (debug) {
-          print("${logHeader('GameStorage')} chargé depuis clé non lue");
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader('GameStorage')} chargé depuis clé non lue",
+            );
         }
       } else if (_box!.containsKey(key)) {
         actualKey = key;
         data = _box!.get(actualKey);
         if (debug) {
-          print("${logHeader('GameStorage')} chargé depuis clé normale");
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader('GameStorage')} chargé depuis clé normale",
+            );
         }
       } else {
         return null;
@@ -174,7 +212,11 @@ class GameStorage {
 
       if (data == null) return null;
       if (data is! Map) {
-        print("${logHeader('GameStorage')} Donnée invalide pour $actualKey");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('GameStorage')} Donnée invalide pour $actualKey",
+          );
         return null;
       }
 
@@ -187,18 +229,25 @@ class GameStorage {
         await _box!.flush();
 
         if (debug) {
-          print(
-            "${logHeader('GameStorage')} clé non lue transformée en clé normale",
-          );
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader('GameStorage')} clé non lue transformée en clé normale",
+            );
         }
       }
 
       if (debug) {
-        print("${logHeader('GameStorage')} restauré sous $key");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('GameStorage')} restauré sous $key",
+          );
       }
       return gameState;
     } catch (e) {
-      print("${logHeader('GameStorage')} Erreur load: $e");
+      if (debug)
+        AppLog().log('DEBUG', "${logHeader('GameStorage')} Erreur load: $e");
       return null;
     }
   }
@@ -306,12 +355,20 @@ class GameStorage {
 
   Future<void> debugDump() async {
     if (_box == null) {
-      print("${logHeader('GameStorage')} debugDump: box == null");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} debugDump: box == null",
+        );
       return;
     }
-    print("${logHeader('GameStorage')} debugDump: keys=${_box!.keys.toList()}");
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader('GameStorage')} debugDump: keys=${_box!.keys.toList()}",
+      );
     for (final key in _box!.keys) {
-      print("$key => ${_box!.get(key)}");
+      if (debug) AppLog().log('DEBUG', "$key => ${_box!.get(key)}");
     }
   }
 
@@ -327,7 +384,11 @@ class GameStorage {
 
       return keys.map((k) => k.substring(5)).toList();
     } catch (e) {
-      print("${logHeader('GameStorage')} Erreur listSavedGames: $e");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} Erreur listSavedGames: $e",
+        );
       return [];
     }
   }
@@ -353,7 +414,11 @@ class GameStorage {
         await _box!.put(key, data);
         await _box!.flush();
         if (debug) {
-          print("${logHeader('GameStorage')} $partner marqué comme lu");
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader('GameStorage')} $partner marqué comme lu",
+            );
         }
       }
     }
@@ -373,7 +438,11 @@ class GameStorage {
     await _box!.flush();
 
     if (debug) {
-      print("${logHeader('GameStorage')} toutes les parties supprimées");
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          "${logHeader('GameStorage')} toutes les parties supprimées",
+        );
     }
   }
 
@@ -383,7 +452,11 @@ class GameStorage {
       await _box!.close();
       _box = null;
       if (debug) {
-        print("${logHeader('GameStorage')} box fermée proprement");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader('GameStorage')} box fermée proprement",
+          );
       }
     }
   }

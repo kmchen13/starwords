@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Thierry Chen
 // SPDX-License-Identifier: BUSL-1.1
+import 'package:starwords/services/app_log.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
@@ -27,7 +28,8 @@ class _GameStateDispatcher {
     void Function(GameState)? callback,
   ) async {
     if (debug)
-      print(
+      AppLog().log(
+        'DEBUG',
         "${logHeader('relayNet.handleIncoming')} Appel du callback pour gameId=${state.gameId} (hash=${state.hashCode}) avec callback=${callback?.hashCode})",
       );
 
@@ -72,7 +74,11 @@ class RelayNet implements ScrabbleNet {
 
   RelayNet() {
     _relayServerUrl = settings.relayServerUrl;
-    print('[relayNet] constructor called id=${identityHashCode(this)}');
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        '[relayNet] constructor called id=${identityHashCode(this)}',
+      );
     // Tenter d'envoyer tous les pending au démarrage
     Future.delayed(Duration(seconds: 1), () async {
       await _resumeAllPendingGameOver();
@@ -211,10 +217,16 @@ class RelayNet implements ScrabbleNet {
         onStatusUpdate?.call("Erreur serveur inattendue(${res.statusCode})");
       }
       if (debug) {
-        print(
-          "${logHeader("relayNet")} Demande de connexion $localName → $expectedName : $startTime",
-        );
-        print("${logHeader("relayNet")} Réponse serveur: $json");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader("relayNet")} Demande de connexion $localName → $expectedName : $startTime",
+          );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader("relayNet")} Réponse serveur: $json",
+          );
       }
 
       if (json['status'] == 'MATCHED') {
@@ -230,7 +242,8 @@ class RelayNet implements ScrabbleNet {
         );
       } else if (json['status'] == 'WAITING') {
         if (debug)
-          print(
+          AppLog().log(
+            'DEBUG',
             "${logHeader("relayNet")} En attente de partenaire… démarrage du polling",
           );
         onStatusUpdate?.call(
@@ -240,7 +253,8 @@ class RelayNet implements ScrabbleNet {
         startPolling(localName);
       } else {
         if (debug)
-          print(
+          AppLog().log(
+            'DEBUG',
             "${logHeader("relayNet")} Pas de réponse du serveur → retry dans $_retryDelay s",
           );
         Future.delayed(Duration(seconds: _retryDelay), () {
@@ -274,13 +288,17 @@ class RelayNet implements ScrabbleNet {
   void startPolling(String localName) {
     if (_pollingTimer != null) {
       if (debug)
-        print(
+        AppLog().log(
+          'DEBUG',
           "${logHeader("POLL-TRACE")} Polling déjà actif (timer=${identityHashCode(_pollingTimer)})",
         );
       return;
     }
     if (debug)
-      print('${logHeader("POLL-TRACE")} Polling démarré pour $localName');
+      AppLog().log(
+        'DEBUG',
+        '${logHeader("POLL-TRACE")} Polling démarré pour $localName',
+      );
     _pollingTimer = Timer.periodic(Duration(seconds: _timerFrequency), (
       _,
     ) async {
@@ -288,7 +306,11 @@ class RelayNet implements ScrabbleNet {
         await pollMessages(localName);
       } catch (e, st) {
         if (debug) {
-          print('${logHeader("POLL-TRACE")} EXCEPTION timer : $e\n$st');
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              '${logHeader("POLL-TRACE")} EXCEPTION timer : $e\n$st',
+            );
         }
       }
     });
@@ -302,9 +324,10 @@ class RelayNet implements ScrabbleNet {
 
   void _resumePolling(String localName) {
     if (debug)
-      print(
+      AppLog().log(
+        'DEBUG',
         '${logHeader("POLL-TRACE")} RESUME '
-        'user=$localName time=${DateTime.now()}',
+            'user=$localName time=${DateTime.now()}',
       );
     startPolling(localName);
   }
@@ -334,7 +357,11 @@ class RelayNet implements ScrabbleNet {
 
     if (json['status'] != 'SENT') {
       if (debug) {
-        print("${logHeader("relayNet")} ⚠️ serveur: ${json['status']}");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader("relayNet")} ⚠️ serveur: ${json['status']}",
+          );
       }
     }
 
@@ -353,14 +380,19 @@ class RelayNet implements ScrabbleNet {
 
       if (ok) {
         if (debug) {
-          print("${logHeader("relayNet")} 🔁 GameState en attente envoyé");
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader("relayNet")} 🔁 GameState en attente envoyé",
+            );
         }
         _pendingGameState = null;
         // Pas besoin de supprimer la persistance ici, car sendGameState l'a déjà fait
       }
     } catch (e) {
       if (debug) {
-        print("${logHeader("relayNet")} ⚠️ Retry échoué: $e");
+        if (debug)
+          AppLog().log('DEBUG', "${logHeader("relayNet")} ⚠️ Retry échoué: $e");
       }
     } finally {
       _sendingPending = false;
@@ -382,7 +414,8 @@ class RelayNet implements ScrabbleNet {
       }
       throw NetworkException('Le serveur $_relayServerUrl ne répond pas');
     } catch (e) {
-      print('[ScrabbleNet] Erreur getFreePlayers: $e');
+      if (debug)
+        AppLog().log('DEBUG', '[ScrabbleNet] Erreur getFreePlayers: $e');
       throw NetworkException('Le serveur $_relayServerUrl ne répond pas');
     }
   }
@@ -402,9 +435,11 @@ class RelayNet implements ScrabbleNet {
 
       if (ok) {
         if (debug) {
-          print(
-            "${logHeader("relayNet")} ✅ GameState envoyé (hash=${state.hashCode})",
-          );
+          if (debug)
+            AppLog().log(
+              'DEBUG',
+              "${logHeader("relayNet")} ✅ GameState envoyé (hash=${state.hashCode})",
+            );
         }
         _pendingGameState = null;
         // Supprimer la sauvegarde pour ce partenaire
@@ -448,7 +483,8 @@ class RelayNet implements ScrabbleNet {
 
       final json = jsonDecode(res.body);
       if (res.statusCode == 200 && json['status'] == 'SENT') {
-        print("${logHeader("relayNet")} ✅ GameOver envoyé");
+        if (debug)
+          AppLog().log('DEBUG', "${logHeader("relayNet")} ✅ GameOver envoyé");
         _pendingGameOver = null;
         // Supprimer la sauvegarde pour ce partenaire
         await _clearPendingGameOver(finalState);
@@ -474,9 +510,11 @@ class RelayNet implements ScrabbleNet {
 
   @override
   set onGameStateReceived(void Function(GameState state)? callback) {
-    print(
-      "${logHeader("relayNet")} onGameStateReceived setter (hash=${callback?.hashCode})",
-    );
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader("relayNet")} onGameStateReceived setter (hash=${callback?.hashCode})",
+      );
     _dispatcher.flush(callback);
   }
 
@@ -487,9 +525,11 @@ class RelayNet implements ScrabbleNet {
 
   @override
   set onGameOverReceived(Future<void> Function(GameState state)? callback) {
-    print(
-      "${logHeader("relayNet")} onGameOverReceived setter (hash=${callback?.hashCode})",
-    );
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader("relayNet")} onGameOverReceived setter (hash=${callback?.hashCode})",
+      );
 
     if (callback != null && _pendingGameOver != null) {
       final GameState pending = _pendingGameOver!;
@@ -508,36 +548,45 @@ class RelayNet implements ScrabbleNet {
     required int date,
     required Future<void> Function() handler,
   }) async {
-    print(
-      "${logHeader("ACK-TRACE")} traitement type=$type date=$date",
-    ); //test temp
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader("ACK-TRACE")} traitement type=$type date=$date",
+      ); //test temp
     await handler();
-    print(
-      "${logHeader("ACK-TRACE")} handler terminé, envoi ACK type=$type date=$date",
-    );
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader("ACK-TRACE")} handler terminé, envoi ACK type=$type date=$date",
+      );
     final res = await http.get(
       Uri.parse(
         '$_relayServerUrl/acknowledgement'
         '?user=$localName&partner=$partner&type=$type&date=$date',
       ),
     );
-    print(
-      "${logHeader("ACK-TRACE")} ACK envoyé type=$type date=$date",
-    ); //test temp
+    if (debug)
+      AppLog().log(
+        'DEBUG',
+        "${logHeader("ACK-TRACE")} ACK envoyé type=$type date=$date",
+      ); //test temp
     final json = jsonDecode(res.body);
     if (json['status'] != 'OK') {
       logger.w('[relayNet] ACK échoué pour type=$type');
     } else if (debug) {
-      print('${logHeader("relayNet")} ack $type envoyé');
+      if (debug)
+        AppLog().log('DEBUG', '${logHeader("relayNet")} ack $type envoyé');
     }
   }
 
   Future<void> pollMessages(String localName) async {
     if (_pollInProgress) {
       if (debug) {
-        print(
-          "${logHeader("POLL-TRACE")} Poll ignoré : un poll est déjà en cours",
-        );
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "${logHeader("POLL-TRACE")} Poll ignoré : un poll est déjà en cours",
+          );
       }
       return;
     }
@@ -587,9 +636,11 @@ class RelayNet implements ScrabbleNet {
                 final now = DateTime.now();
 
                 if (debug) {
-                  print(
-                    "${logHeader("relayNet")} GAMESTATE reçu de $partner (gameId=$stateId) (hash=${gameState.hashCode})",
-                  );
+                  if (debug)
+                    AppLog().log(
+                      'DEBUG',
+                      "${logHeader("relayNet")} GAMESTATE reçu de $partner (gameId=$stateId) (hash=${gameState.hashCode})",
+                    );
                 }
 
                 await gameStorage.save(gameState, markAsUnread: true);
@@ -678,7 +729,11 @@ class RelayNet implements ScrabbleNet {
               date: date,
               handler: () async {
                 if (debug) {
-                  print("${logHeader("relayNet")} GAMEQUIT reçu de $partner");
+                  if (debug)
+                    AppLog().log(
+                      'DEBUG',
+                      "${logHeader("relayNet")} GAMEQUIT reçu de $partner",
+                    );
                 }
 
                 if (partner.isNotEmpty) {
@@ -707,7 +762,11 @@ class RelayNet implements ScrabbleNet {
                   await NotificationService.showGameMessage(msg);
                 }
                 if (debug) {
-                  print("${logHeader("relayNet")} Message reçu: ${message}");
+                  if (debug)
+                    AppLog().log(
+                      'DEBUG',
+                      "${logHeader("relayNet")} Message reçu: ${message}",
+                    );
                 }
               },
             );
@@ -716,8 +775,8 @@ class RelayNet implements ScrabbleNet {
       } catch (e, st) {
         if (debug) {
           logger.e("Erreur pollMessages : $e\n$st");
-          print("message reçu: ${json}");
-          print("type reçu: ${json['type']}");
+          if (debug) AppLog().log('DEBUG', "message reçu: ${json}");
+          if (debug) AppLog().log('DEBUG', "type reçu: ${json['type']}");
         }
       }
     } finally {
@@ -730,9 +789,10 @@ class RelayNet implements ScrabbleNet {
     try {
       final user = settings.localUserName;
       await http.get(Uri.parse('$_relayServerUrl/disconnect?user=$user'));
-      if (debug) print('[relayNet] disconnect envoyé pour $user');
+      if (debug)
+        AppLog().log('DEBUG', '[relayNet] disconnect envoyé pour $user');
     } catch (e) {
-      if (debug) print('[relayNet] disconnect erreur: $e');
+      if (debug) AppLog().log('DEBUG', '[relayNet] disconnect erreur: $e');
     }
   }
 
@@ -751,16 +811,27 @@ class RelayNet implements ScrabbleNet {
           onStatusUpdate?.call('Vous avez quitté la partie avec $partner');
           _gameIsOver = false;
           if (debug)
-            print("[relayNet] 🛑 Quit successful for $me (partner=$partner)");
+            AppLog().log(
+              'DEBUG',
+              "[relayNet] 🛑 Quit successful for $me (partner=$partner)",
+            );
         } else {
           if (debug)
-            print("[relayNet] ⛔ Quit failed for $me (partner=$partner): $json");
+            AppLog().log(
+              'DEBUG',
+              "[relayNet] ⛔ Quit failed for $me (partner=$partner): $json",
+            );
         }
       } else {
-        print("[relayNet] ⛔ Erreur abandon status code: ${res.statusCode}");
+        if (debug)
+          AppLog().log(
+            'DEBUG',
+            "[relayNet] ⛔ Erreur abandon status code: ${res.statusCode}",
+          );
       }
     } catch (e) {
-      if (debug) print("[relayNet] ⛔ Erreur abandon inattendue: $e");
+      if (debug)
+        AppLog().log('DEBUG', "[relayNet] ⛔ Erreur abandon inattendue: $e");
     }
   }
 

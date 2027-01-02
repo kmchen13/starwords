@@ -324,3 +324,6 @@ abandon branche 3.9.
     Corrections report_bug
 3.10.7
     Ajout script replace_prints.pl remlacement des print par des logs pour fonctionnement bug_report
+3.10.8
+    Execution du script replace_prints
+    

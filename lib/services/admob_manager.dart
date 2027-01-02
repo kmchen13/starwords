@@ -4,10 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:starwords/services/app_log.dart';
+import 'package:starwords/constants.dart';
 
-const bool kAdsEnabled =
-    bool.fromEnvironment('ADS_ENABLED', defaultValue: false);
-    
+const bool kAdsEnabled = bool.fromEnvironment(
+  'ADS_ENABLED',
+  defaultValue: false,
+);
+
 class AdMobManager {
   static final AdMobManager _instance = AdMobManager._internal();
   factory AdMobManager() => _instance;
@@ -17,15 +21,17 @@ class AdMobManager {
   Future<void>? _initFuture;
 
   Future<void> initialize() async {
-      if (!kAdsEnabled) return Future.value();
+    if (!kAdsEnabled) return Future.value();
     if (_initFuture != null) return _initFuture!;
     _initFuture = MobileAds.instance
         .initialize()
         .then((_) {
-          print('✅ AdMob SDK initialisé avec succès');
+          if (debug)
+            AppLog().log('DEBUG', '✅ AdMob SDK initialisé avec succès');
         })
         .catchError((e) {
-          print('❌ Échec de l’initialisation AdMob : $e');
+          if (debug)
+            AppLog().log('DEBUG', '❌ Échec de l’initialisation AdMob : $e');
           // _initFuture = null; // Décommente pour autoriser une nouvelle tentative
         });
     return _initFuture!;
@@ -68,12 +74,14 @@ class AdMobManager {
   }
 
   Future<void> loadBanner(BuildContext context) async {
-      if (!kAdsEnabled) return Future.value();
+    if (!kAdsEnabled) return Future.value();
     // ✅ Vérification et log pour les plateformes non supportées
     if (!isSupportedPlatform) {
-      print(
-        'ℹ️ AdMob désactivé sur cette plateforme (${Platform.operatingSystem})',
-      );
+      if (debug)
+        AppLog().log(
+          'DEBUG',
+          'ℹ️ AdMob désactivé sur cette plateforme (${Platform.operatingSystem})',
+        );
       return;
     }
 
@@ -99,19 +107,23 @@ class AdMobManager {
           onAdLoaded: (ad) {
             _isAdLoaded = true;
             _onAdLoaded?.call();
-            print('✅ Bannière chargée ${adSize.width}x${adSize.height}');
+            if (debug)
+              AppLog().log(
+                'DEBUG',
+                '✅ Bannière chargée ${adSize.width}x${adSize.height}',
+              );
           },
           onAdFailedToLoad: (ad, error) {
             ad.dispose();
             _bannerAd = null;
             _isAdLoaded = false;
             _onAdFailed?.call();
-            print('❌ Bannière: $error');
+            if (debug) AppLog().log('DEBUG', '❌ Bannière: $error');
           },
         ),
       )..load();
     } catch (e) {
-      print('⚠️ Erreur bannière: $e');
+      if (debug) AppLog().log('DEBUG', '⚠️ Erreur bannière: $e');
     }
   }
 
