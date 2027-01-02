@@ -21,7 +21,7 @@ String getTimestamp() {
 }
 
 String logHeader(String caller) {
-  return "[$caller]${getTimestamp()}";
+  return "[$caller]";
 }
 
 void wait(msTime) async {

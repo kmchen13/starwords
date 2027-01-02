@@ -326,4 +326,6 @@ abandon branche 3.9.
     Ajout script replace_prints.pl remlacement des print par des logs pour fonctionnement bug_report
 3.10.8
     Execution du script replace_prints
+3.10.9
+    Modification logHeader sans timestamp
     

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:starwords/constants.dart';
 
 class AppLog {
   static final AppLog _instance = AppLog._internal();
@@ -35,6 +36,7 @@ class AppLog {
   void log(String tag, String message) {
     final line = '${DateTime.now().toIso8601String()} | $tag | $message';
 
+    if (debug) print('[$tag] $message');
     _buffer.add(line);
     if (_buffer.length > maxLines) {
       _buffer.removeAt(0);
